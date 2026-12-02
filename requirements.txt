@@ -1,0 +1,9 @@
+# Dipendenze per eseguire l'app (Streamlit Community Cloud legge questo file).
+# La libreria ptcdc sta in src/ e viene aggiunta al percorso da streamlit_app.py.
+streamlit>=1.67
+pandas>=2.2
+numpy>=1.26
+scipy>=1.11
+pyarrow>=14
+pyyaml>=6
+openpyxl>=3.1

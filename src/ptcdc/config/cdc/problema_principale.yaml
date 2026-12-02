@@ -1,0 +1,49 @@
+# Preset CdC "problema_principale": approccio alternativo basato sul problema principale rilevato al triage.
+#
+# Esclude i problemi principali urgenti (corrispondono quasi uno a uno alle esclusioni del documento di
+# riferimento sulle CdC: trauma e ustioni, coma, shock, sindromi neurologiche acute, dolore toracico, dispnea,
+# urgenze psichiatriche, intossicazioni, violenza, autolesionismo), gli arrivi in elicottero o con mezzi di
+# soccorso di altre regioni, i triage in ingresso diversi da verde o bianco, gli esiti diversi da dimissione.
+# Gli abbandoni (esito 6 e 7) sono non classificabili: mancano la valutazione finale e spesso la diagnosi.
+# Chiavi dei criteri: vedi originale.yaml.
+
+nome: problema_principale
+ordine: 2
+etichetta: "Problema principale, arrivo, triage ed esito"
+descrizione: >
+  Variante usata da altri gruppi di lavoro: esclude i problemi principali urgenti e gli arrivi in elicottero
+  o con mezzi di altre regioni; richiede triage in ingresso verde o bianco ed esito a domicilio o
+  ambulatoriale. Gli abbandoni restano non classificabili. Non usa le diagnosi né le durate.
+
+criteri:
+  - id: problema_principale
+    etichetta: "Problema principale non urgente"
+    campo: problema_principale
+    tipo: non_in_insieme
+    # 01 coma, 02 sindrome neurologica acuta, 05 dolore toracico, 06 dispnea, 07 dolore precordiale, 08 shock,
+    # 10 trauma o ustione, 11 intossicazione, 16 agitazione psicomotoria, 26 caduta, 27 ustione,
+    # 28 psichiatrico, 30 violenza altrui, 31 autolesionismo
+    valori: ["01", "02", "05", "06", "07", "08", "10", "11", "16", "26", "27", "28", "30", "31"]
+    se_mancante: non_classificabile
+
+  - id: modalita_arrivo
+    etichetta: "Arrivo non in elicottero né con mezzi di altre regioni"
+    campo: modalita_arrivo
+    tipo: non_in_insieme
+    valori: ["4", "5", "6"]             # 4 elicottero 118, 5 altro elicottero, 6 mezzo 118 di altre regioni
+    se_mancante: non_classificabile
+
+  - id: triage_ingresso
+    etichetta: "Triage in ingresso verde o bianco"
+    campo: triage_ingresso_livello
+    tipo: in_insieme
+    valori: [4, 5]
+    se_mancante: non_classificabile
+
+  - id: esito
+    etichetta: "Esito a domicilio o ambulatoriale"
+    campo: esito
+    tipo: in_insieme
+    valori: ["1", "8"]
+    valori_non_classificabili: ["6", "7"]   # abbandoni
+    se_mancante: non_classificabile

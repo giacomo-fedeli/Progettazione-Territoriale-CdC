@@ -1,0 +1,139 @@
+# Registro dei parametri.
+#
+# Ogni parametro può essere scritto in due modi:
+#   nome: valore
+#   nome: {valore: ..., min: ..., max: ..., unita: ..., stato: fonte|ipotesi|non_disponibile, fonte: "...", nota: "..."}
+# `config.carica_parametri()` restituisce i valori; `config.registro()` restituisce anche i metadati.
+# Un parametro con stato "non_disponibile" blocca il modulo che lo usa finché l'utente non lo imposta.
+# L'utente può sovrascrivere qualsiasi valore con un proprio file YAML o dall'app.
+
+versione: 1
+
+generale:
+  struttura_predefinita: "PS1"          # codice usato se il file non ha la colonna struttura
+  pseudonimizza_pazienti: true          # HMAC-SHA256 dell'identificativo paziente con un segreto di sessione
+  k_min_celle: {valore: 10, min: 0, max: 50, unita: "accessi", stato: ipotesi,
+                fonte: "Prassi statistica ufficiale (soglie 3-11 a seconda dell'ente)",
+                nota: "Nelle esportazioni pubblicabili i conteggi sotto soglia vengono oscurati"}
+
+tempi:
+  turni:
+    - {codice: "M", nome: "Mattina", inizio: 7, fine: 14}
+    - {codice: "P", nome: "Pomeriggio", inizio: 14, fine: 21}
+    - {codice: "N", nome: "Notte", inizio: 21, fine: 7}
+  fasce_orarie:                         # [ora_inizio, ora_fine_esclusa, etichetta]
+    - [0, 7, "00-07"]
+    - [7, 10, "07-10"]
+    - [10, 14, "10-14"]
+    - [14, 17, "14-17"]
+    - [17, 21, "17-21"]
+    - [21, 24, "21-24"]
+  soglie_permanenza_ore: [4, 6, 8, 24]  # quote di accessi oltre ciascuna soglia
+  permanenza_plausibile_max_ore: {valore: 72, unita: "ore", stato: ipotesi,
+                                  nota: "Oltre la soglia l'accesso riceve flag_permanenza_lunga (resta nei totali)"}
+  attesa_plausibile_max_ore: {valore: 24, unita: "ore", stato: ipotesi}
+  festivi_nazionali: true               # calcolati per ogni anno (Pasqua e Pasquetta comprese)
+  festivi_aggiuntivi: []                # date "MM-GG" (es. santo patrono) o "AAAA-MM-GG"
+
+eta:
+  fasce: [0, 15, 45, 65, 75, 85]        # limiti inferiori; l'ultima fascia è aperta (85+)
+  eta_massima_plausibile: 110
+
+pazienti:
+  ritorno_entro_ore: {valore: 72, unita: "ore", stato: fonte,
+                      fonte: "Letteratura internazionale sui ritorni in PS (48-72 ore)"}
+  utente_frequente_accessi_anno: {valore: 4, unita: "accessi/anno", stato: fonte,
+                                  fonte: "Soglia più usata in letteratura (>=4 accessi in 12 mesi)"}
+
+triage:
+  # Livello armonizzato 1-5 (linee guida nazionali 2019) a partire dai codici a colori.
+  # Non esiste una corrispondenza ufficiale tra 4 colori e 5 livelli: la tabella è modificabile.
+  livello_da_colore: {R: 1, G: 2, A: 2, Z: 3, V: 4, B: 5, N: 0}
+  attesa_massima_min:                   # Accordo Stato-Regioni 1/8/2019
+    1: 0
+    2: 15
+    3: 60
+    4: 120
+    5: 240
+  quota_obiettivo_entro_attesa:         # quota di pazienti trattati entro l'attesa massima
+    1: 0.99
+    2: 0.85
+    3: 0.80
+    4: 0.75
+    5: 0.75
+  tolleranza_immediato_min: {valore: 1, unita: "minuti", stato: ipotesi,
+                             nota: "Per il livello 1 (accesso immediato) si considera rispettata un'attesa sotto questa soglia"}
+
+territorio:
+  popolazione_standard: "esp2013"       # popolazione standard europea 2013
+  tasso_per: 1000
+  province_analisi: []                  # vuoto = province con più accessi (calcolate dai dati)
+  quota_accessi_province: {valore: 0.8, stato: ipotesi,
+                           nota: "Se province_analisi è vuoto: il gruppo più piccolo di province che copre questa quota degli accessi dei residenti"}
+
+cdc:
+  preset: "originale"                   # file in config/cdc/<preset>.yaml
+  quote_presa_in_carico: [0.3, 0.5, 0.7]
+  quota_base: {valore: 0.5, min: 0, max: 1, stato: ipotesi,
+               nota: "Si può stimare dai dati: compatibili con invio autonomo e arrivo con mezzi propri negli orari spoke"}
+  # quota_compatibili_scenario_ampio: se assente, lo scenario ampio usa la quota più alta dell'elenco
+  quota_non_classificabili_scenario_ampio: 0.3
+  invio_autonomo: ["6"]                 # codici del responsabile dell'invio che indicano una decisione propria
+  gruppi_arrivo_autonomo: ["Autonomo"]  # gruppi della modalità di arrivo che indicano mezzi propri
+  orario_spoke: {giorni: [1, 2, 3, 4, 5, 6], inizio: 8, fine: 20}   # lun-sab 8-20 (DM 77/2022)
+  orario_hub: {giorni: [1, 2, 3, 4, 5, 6, 7], inizio: 0, fine: 24}  # h24 7 giorni su 7
+
+rete:
+  tasso_minimo_territorio: {valore: 50, unita: "accessi per 1.000 abitanti per anno", stato: ipotesi,
+                            nota: "Comuni sotto soglia = domanda esterna (non pianificata)"}
+  numero_massimo_sedi: 10
+  popolazione_minima_sede: {valore: 5000, unita: "abitanti", stato: ipotesi}
+  sedi_obbligate: []                    # codici ISTAT o nomi di comuni
+  distanza_massima_km: {valore: 15, unita: "km", stato: ipotesi}
+  copertura_km: {valore: 10, unita: "km", stato: ipotesi}
+  copertura_quota_obiettivo: {valore: 0.9, stato: ipotesi,
+                              nota: "Il numero di sedi è il più piccolo che copre questa quota entro copertura_km"}
+  fattore_strada: {valore: 1.3, stato: ipotesi, nota: "Distanza stradale ~ linea d'aria x fattore"}
+  velocita_kmh: {valore: 45, unita: "km/h", stato: ipotesi}
+  abitanti_hub: {valore: 40000, unita: "abitanti", stato: fonte,
+                 fonte: "DM 77/2022: una CdC hub ogni 40.000-50.000 abitanti"}
+
+capacita:
+  visite_ora_medico: {valore: 3, unita: "visite/ora", stato: ipotesi}
+  utilizzo_massimo: {valore: 0.85, stato: ipotesi}
+  settimane_anno: 52
+
+costi:
+  preset: "base"
+  basso:
+    euro_ora_medico: 38.72
+    costo_fte_infermiere: 40000
+    ore_fte: 1560
+    amministrativi_hub: 1
+    amministrativi_spoke: 1
+    costo_sede_hub: 50000
+    costo_sede_spoke: 25000
+  base:
+    euro_ora_medico: {valore: 38.72, unita: "€/ora", stato: fonte,
+                      fonte: "Accordo collettivo nazionale medicina generale, quota oraria"}
+    costo_fte_infermiere: {valore: 44965.97, unita: "€/anno", stato: fonte,
+                           fonte: "RGS Conto annuale 2024 (33.809 €) + 33% oneri"}
+    ore_fte: {valore: 1500, unita: "ore/anno", stato: ipotesi}
+    amministrativi_hub: 2
+    amministrativi_spoke: 1
+    costo_sede_hub: {valore: 100000, unita: "€/anno", stato: ipotesi, nota: "Senza fonte: da sostituire con dati dell'ente"}
+    costo_sede_spoke: {valore: 50000, unita: "€/anno", stato: ipotesi, nota: "Senza fonte: da sostituire con dati dell'ente"}
+  alto:
+    euro_ora_medico: 60.0
+    costo_fte_infermiere: 49100
+    ore_fte: 1440
+    amministrativi_hub: 3
+    amministrativi_spoke: 1
+    costo_sede_hub: 200000
+    costo_sede_spoke: 100000
+
+code:
+  tempo_visita_min: {valore: 20, min: 5, max: 60, unita: "minuti", stato: ipotesi,
+                     nota: "Il flusso EMUR non registra il tempo di visita del medico"}
+  attesa_obiettivo_min: {valore: 15, min: 5, max: 120, unita: "minuti", stato: ipotesi}
+  medici_massimi_ricerca: 15

@@ -1,0 +1,80 @@
+# Preset CdC "originale": i sei criteri del progetto da cui nasce lo strumento, con i codici trattati come testo.
+#
+# Ogni criterio dà vero / falso / vuoto (non valutabile).
+# Classe: "Non compatibile" se almeno un criterio è falso; altrimenti "Non classificabile" se almeno uno è vuoto;
+# altrimenti "Compatibile". Il motivo è l'etichetta del primo criterio falso (o del primo vuoto), in questo ordine.
+#
+# Chiavi di un criterio:
+#   id            nome breve (diventa la colonna cdc_<id>)
+#   etichetta     testo mostrato come motivo
+#   campo         colonna della fact standardizzata (contract.py)
+#   tipo          in_insieme | non_in_insieme | massimo | minimo | regole_icd9 | orario
+#   se_mancante   non_classificabile (predefinito) | vero | falso | ignora (il dato mancante non conta)
+#   valori_non_classificabili   valori che rendono il criterio non valutabile (es. abbandoni)
+#   attivo        true / false (un criterio spento non viene valutato)
+#   facoltativo   true se il criterio è un'ipotesi che l'utente può spegnere
+
+nome: originale
+ordine: 1
+etichetta: "Regole del progetto originale (sei criteri)"
+descrizione: >
+  Sei criteri: triage in ingresso e in uscita verde o bianco, diagnosi principale e secondaria compatibili
+  secondo le regole ICD-9-CM per prefisso, esito compatibile, trattamento entro 120 minuti.
+  La diagnosi secondaria conta solo se presente. Il criterio sulla durata è un'ipotesi e si può spegnere.
+
+criteri:
+  - id: triage_ingresso
+    etichetta: "Triage in ingresso verde o bianco"
+    campo: triage_ingresso_livello      # livello armonizzato: 4 verde, 5 bianco, 0 deceduto (falso, non vuoto)
+    tipo: in_insieme
+    valori: [4, 5]
+    se_mancante: non_classificabile
+
+  - id: diagnosi_principale
+    etichetta: "Diagnosi principale compatibile"
+    campo: diagnosi_principale
+    tipo: regole_icd9                   # regole in reference/cdc_regole_icd9.csv, vince il prefisso più lungo
+    predefinito: true                   # logica permissiva: senza regola il codice è compatibile
+    se_non_valido: non_classificabile   # formato diverso da ICD-9-CM
+    se_mancante: non_classificabile
+    regole_aggiuntive:                  # sostituiscono o completano le regole del pacchetto
+      # 0433x: codici locali (COVID) assenti dalla classificazione usata dal progetto originale, dove
+      # risultavano non valutabili. Senza una regola clinica condivisa restano non valutabili.
+      - {prefisso: "0433", compatibile: null, motivo: "Codice locale non presente nella classificazione"}
+
+  - id: esito
+    etichetta: "Esito compatibile (domicilio, abbandono, ambulatorio)"
+    campo: esito
+    tipo: in_insieme
+    valori: ["1", "6", "7", "8"]        # 1 domicilio, 6-7 abbandono, 8 strutture ambulatoriali
+    se_mancante: non_classificabile
+
+  - id: durata_trattamento
+    etichetta: "Trattamento entro 120 minuti (criterio facoltativo)"
+    campo: trattamento_min              # minuti tra presa in carico e dimissione
+    tipo: massimo
+    soglia: 120
+    se_mancante: non_classificabile
+    facoltativo: true
+    nota: >
+      Ipotesi del progetto originale. La durata dipende anche dall'affollamento del PS e dalle attese
+      per esami e consulenze: si può spegnere (attivo: false) o cambiare la soglia.
+
+  - id: triage_uscita
+    etichetta: "Triage in uscita verde o bianco"
+    campo: triage_uscita_livello
+    tipo: in_insieme
+    valori: [4, 5]
+    se_mancante: non_classificabile
+
+  - id: diagnosi_secondaria
+    etichetta: "Diagnosi secondaria compatibile (se presente)"
+    campo: diagnosi_secondaria
+    tipo: regole_icd9
+    predefinito: true
+    se_non_valido: non_classificabile
+    se_mancante: ignora                 # senza diagnosi secondaria il criterio non conta
+    regole_aggiuntive:                  # sostituiscono o completano le regole del pacchetto
+      # 0433x: codici locali (COVID) assenti dalla classificazione usata dal progetto originale, dove
+      # risultavano non valutabili. Senza una regola clinica condivisa restano non valutabili.
+      - {prefisso: "0433", compatibile: null, motivo: "Codice locale non presente nella classificazione"}

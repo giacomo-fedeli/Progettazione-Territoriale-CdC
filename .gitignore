@@ -1,0 +1,31 @@
+# --- Dati reali: MAI nel repository ---
+# Qualsiasi file di dati messo qui per prova resta locale.
+dati_privati/
+private/
+*.pbix
+**/.pbi/localSettings.json
+**/.pbi/cache.abf
+output/
+export/
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+*.egg-info/
+build/
+dist/
+
+# --- Streamlit ---
+.streamlit/secrets.toml
+
+# --- Office / sistema ---
+~$*
+*.tmp
+Thumbs.db
+desktop.ini
+.DS_Store

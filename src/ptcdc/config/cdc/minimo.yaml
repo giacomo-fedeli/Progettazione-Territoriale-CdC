@@ -1,0 +1,28 @@
+# Preset CdC "minimo": per tabelle senza diagnosi né tempi di presa in carico e dimissione.
+#
+# Usa solo il triage in ingresso e l'esito. Gli abbandoni (esito 6 e 7) sono non classificabili.
+# È una stima grossolana (più ampia degli altri preset): da usare solo quando mancano i dati clinici.
+# Chiavi dei criteri: vedi originale.yaml.
+
+nome: minimo
+ordine: 3
+etichetta: "Variante minima (triage ed esito)"
+descrizione: >
+  Per tabelle senza diagnosi e senza tempi: triage in ingresso verde o bianco ed esito a domicilio
+  o ambulatoriale. Gli abbandoni restano non classificabili.
+
+criteri:
+  - id: triage_ingresso
+    etichetta: "Triage in ingresso verde o bianco"
+    campo: triage_ingresso_livello
+    tipo: in_insieme
+    valori: [4, 5]
+    se_mancante: non_classificabile
+
+  - id: esito
+    etichetta: "Esito a domicilio o ambulatoriale"
+    campo: esito
+    tipo: in_insieme
+    valori: ["1", "8"]
+    valori_non_classificabili: ["6", "7"]   # abbandoni
+    se_mancante: non_classificabile

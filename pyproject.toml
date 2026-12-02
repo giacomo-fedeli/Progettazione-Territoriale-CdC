@@ -1,0 +1,44 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ptcdc"
+version = "0.1.0.dev0"
+description = "Dagli accessi di Pronto Soccorso alla progettazione delle Case della Comunità: validazione, modello a stella, indicatori, domanda potenziale, rete e code."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+  "pandas>=2.2",
+  "numpy>=1.26",
+  "scipy>=1.11",
+  "pyarrow>=14",
+  "pyyaml>=6",
+  "openpyxl>=3.1",
+]
+
+[project.optional-dependencies]
+app = ["streamlit>=1.67"]
+dev = ["pytest>=8", "ruff>=0.6"]
+
+[project.scripts]
+ptcdc = "ptcdc.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+ptcdc = ["reference/*.csv", "reference/*.gz", "reference/*.yaml", "reference/geo/*.gz", "config/*.yaml", "config/cdc/*.yaml"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+extend-exclude = ["docs"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+ignore = ["E501"]

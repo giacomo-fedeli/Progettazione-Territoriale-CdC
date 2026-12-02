@@ -1,0 +1,10 @@
+* text=auto eol=lf
+*.tmdl  text eol=crlf
+*.pbir  text eol=crlf
+*.pbism text eol=crlf
+*.pbip  text eol=crlf
+*.gz    binary
+*.parquet binary
+*.xlsx  binary
+*.png   binary
+*.svg   text

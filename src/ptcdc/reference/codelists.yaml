@@ -1,0 +1,298 @@
+# Sistemi di codifica dei campi codificati degli accessi in Pronto Soccorso.
+#
+# Struttura:
+#   <sistema>:
+#     descrizione: testo breve
+#     cifre: 1 = codici numerici senza zeri iniziali ("01" -> "1"); 2 o 3 = zeri aggiunti fino a quella lunghezza
+#     predefinita: variante usata quando non se ne indica una
+#     sinonimi: {valore scritto per esteso: codice}   (facoltativo, valori in maiuscolo)
+#     varianti:
+#       <variante>:
+#         descrizione: testo breve
+#         codici:
+#           "<codice>": {etichetta, descrizione, gruppo, ordine, ...}
+#
+# I codici sono sempre testo: vanno scritti tra virgolette.
+# Fonti: tracciato nazionale del flusso di emergenza-urgenza (EMUR), linee di indirizzo nazionali
+# sul triage intraospedaliero (2019), elenco ministeriale delle discipline ospedaliere, ICD-9-CM.
+# La cittadinanza (codici ISTAT degli Stati) è nel file cittadinanza.csv.
+
+versione: 1
+
+sesso:
+  descrizione: "Sesso del paziente (nella tabella standard: M, F oppure vuoto)"
+  cifre: 1
+  predefinita: lettere
+  sinonimi: {MASCHIO: "M", FEMMINA: "F", MASCHILE: "M", FEMMINILE: "F", UOMO: "M", DONNA: "F", MALE: "M", FEMALE: "F"}
+  varianti:
+    numerico:
+      descrizione: "1 maschio, 2 femmina, 9 non rilevato (0 non noto)"
+      codici:
+        "1": {etichetta: "Maschio", descrizione: "Maschio", gruppo: "Maschio", ordine: 1, canonico: "M"}
+        "2": {etichetta: "Femmina", descrizione: "Femmina", gruppo: "Femmina", ordine: 2, canonico: "F"}
+        "9": {etichetta: "Non rilevato", descrizione: "Sesso non rilevato", gruppo: "Non rilevato", ordine: 3}
+        "0": {etichetta: "Non noto", descrizione: "Sesso non noto", gruppo: "Non rilevato", ordine: 4}
+    lettere:
+      descrizione: "M maschio, F femmina, X non specificato"
+      codici:
+        "M": {etichetta: "Maschio", descrizione: "Maschio", gruppo: "Maschio", ordine: 1, canonico: "M"}
+        "F": {etichetta: "Femmina", descrizione: "Femmina", gruppo: "Femmina", ordine: 2, canonico: "F"}
+        "X": {etichetta: "Non specificato", descrizione: "Sesso non specificato", gruppo: "Non rilevato", ordine: 3}
+
+triage:
+  descrizione: "Codice di priorità assegnato al triage (in ingresso o in uscita)"
+  cifre: 1
+  predefinita: colori_4
+  sinonimi: {ROSSO: "R", GIALLO: "G", VERDE: "V", BIANCO: "B", NERO: "N", ARANCIONE: "A", AZZURRO: "Z"}
+  varianti:
+    colori_4:
+      descrizione: "Codici colore R/G/V/B (+ N deceduto), sistema precedente al 2019"
+      codici:
+        "R": {etichetta: "Rosso", descrizione: "Emergenza", gruppo: "Emergenza-urgenza", ordine: 1, livello: 1, colore: "#D32F2F"}
+        "G": {etichetta: "Giallo", descrizione: "Urgenza", gruppo: "Emergenza-urgenza", ordine: 2, livello: 2, colore: "#FBC02D"}
+        "V": {etichetta: "Verde", descrizione: "Urgenza minore", gruppo: "Minore", ordine: 3, livello: 4, colore: "#388E3C"}
+        "B": {etichetta: "Bianco", descrizione: "Non urgenza", gruppo: "Minore", ordine: 4, livello: 5, colore: "#CFD8DC"}
+        "N": {etichetta: "Nero", descrizione: "Deceduto", gruppo: "Deceduto", ordine: 5, livello: 0, colore: "#212121"}
+    numerico_5:
+      descrizione: "Livelli 1-5 delle linee di indirizzo nazionali sul triage (2019)"
+      codici:
+        "1": {etichetta: "1 Rosso", descrizione: "Emergenza", gruppo: "Emergenza-urgenza", ordine: 1, livello: 1, colore: "#D32F2F"}
+        "2": {etichetta: "2 Arancione", descrizione: "Urgenza", gruppo: "Emergenza-urgenza", ordine: 2, livello: 2, colore: "#F57C00"}
+        "3": {etichetta: "3 Azzurro", descrizione: "Urgenza differibile", gruppo: "Urgenza differibile", ordine: 3, livello: 3, colore: "#039BE5"}
+        "4": {etichetta: "4 Verde", descrizione: "Urgenza minore", gruppo: "Minore", ordine: 4, livello: 4, colore: "#388E3C"}
+        "5": {etichetta: "5 Bianco", descrizione: "Non urgenza", gruppo: "Minore", ordine: 5, livello: 5, colore: "#CFD8DC"}
+    lettere_5:
+      descrizione: "Lettere R/A/Z/V/B dei cinque livelli 2019 (+ N deceduto)"
+      codici:
+        "R": {etichetta: "Rosso", descrizione: "Emergenza", gruppo: "Emergenza-urgenza", ordine: 1, livello: 1, colore: "#D32F2F"}
+        "A": {etichetta: "Arancione", descrizione: "Urgenza", gruppo: "Emergenza-urgenza", ordine: 2, livello: 2, colore: "#F57C00"}
+        "Z": {etichetta: "Azzurro", descrizione: "Urgenza differibile", gruppo: "Urgenza differibile", ordine: 3, livello: 3, colore: "#039BE5"}
+        "V": {etichetta: "Verde", descrizione: "Urgenza minore", gruppo: "Minore", ordine: 4, livello: 4, colore: "#388E3C"}
+        "B": {etichetta: "Bianco", descrizione: "Non urgenza", gruppo: "Minore", ordine: 5, livello: 5, colore: "#CFD8DC"}
+        "N": {etichetta: "Nero", descrizione: "Deceduto", gruppo: "Deceduto", ordine: 6, livello: 0, colore: "#212121"}
+
+esito:
+  descrizione: "Esito del trattamento in Pronto Soccorso"
+  cifre: 1
+  predefinita: emur
+  varianti:
+    emur:
+      descrizione: "Codici nazionali EMUR 1-9, con 0 o 10 per l'osservazione breve intensiva (OBI)"
+      codici:
+        "1": {etichetta: "Dimissione a domicilio", descrizione: "Dimissione a domicilio", gruppo: "Domicilio", ordine: 1}
+        "8": {etichetta: "Dimissione ambulatoriale", descrizione: "Dimissione a strutture ambulatoriali", gruppo: "Ambulatoriale", ordine: 2}
+        "0": {etichetta: "Ricovero in OBI", descrizione: "Ricovero in osservazione breve intensiva", gruppo: "OBI", ordine: 3}
+        "10": {etichetta: "OBI", descrizione: "Osservazione breve intensiva (codice dei tracciati più recenti)", gruppo: "OBI", ordine: 11}
+        "2": {etichetta: "Ricovero", descrizione: "Ricovero in reparto di degenza", gruppo: "Ricovero", ordine: 4}
+        "3": {etichetta: "Trasferimento", descrizione: "Trasferimento ad altro istituto", gruppo: "Trasferimento", ordine: 5}
+        "5": {etichetta: "Rifiuta ricovero", descrizione: "Il paziente rifiuta il ricovero", gruppo: "Rifiuto ricovero", ordine: 6}
+        "6": {etichetta: "Abbandono prima della visita", descrizione: "Abbandona il PS prima della visita medica", gruppo: "Abbandono", ordine: 7}
+        "7": {etichetta: "Abbandono durante gli accertamenti", descrizione: "Abbandona in corso di accertamenti o prima della chiusura della cartella", gruppo: "Abbandono", ordine: 8}
+        "4": {etichetta: "Deceduto in PS", descrizione: "Deceduto in Pronto Soccorso", gruppo: "Decesso", ordine: 9}
+        "9": {etichetta: "Giunto cadavere", descrizione: "Giunto cadavere (triage N)", gruppo: "Decesso", ordine: 10}
+
+modalita_arrivo:
+  descrizione: "Modalità di arrivo in Pronto Soccorso"
+  cifre: 1
+  predefinita: emur
+  varianti:
+    emur:
+      descrizione: "Codici nazionali EMUR 1-7 e 9"
+      codici:
+        "1": {etichetta: "Ambulanza 118", descrizione: "Ambulanza del 118", gruppo: "Mezzo di soccorso", ordine: 1}
+        "2": {etichetta: "Altra ambulanza", descrizione: "Altra ambulanza", gruppo: "Mezzo di soccorso", ordine: 2}
+        "3": {etichetta: "Autonomo", descrizione: "Arrivato con mezzi propri", gruppo: "Autonomo", ordine: 3}
+        "4": {etichetta: "Elicottero 118", descrizione: "Elicottero del 118", gruppo: "Mezzo di soccorso", ordine: 4}
+        "5": {etichetta: "Altro elicottero", descrizione: "Altro elicottero", gruppo: "Mezzo di soccorso", ordine: 5}
+        "6": {etichetta: "Mezzo 118 di altre regioni", descrizione: "Mezzo di soccorso 118 di altre regioni", gruppo: "Mezzo di soccorso", ordine: 6}
+        "7": {etichetta: "Altro mezzo", descrizione: "Altro mezzo (forze dell'ordine, vigili del fuoco, ...)", gruppo: "Mezzo di soccorso", ordine: 7}
+        "9": {etichetta: "Non rilevato", descrizione: "Modalità di arrivo non rilevata", gruppo: "Non rilevato", ordine: 8}
+
+responsabile_invio:
+  descrizione: "Chi ha inviato il paziente in Pronto Soccorso"
+  cifre: 1
+  predefinita: emur
+  varianti:
+    emur:
+      descrizione: "Codici nazionali EMUR 1-7 e 9 (0 = non previsto dalla codifica)"
+      codici:
+        "1": {etichetta: "MMG/PLS", descrizione: "Medico di medicina generale o pediatra di libera scelta", gruppo: "Medico", ordine: 1}
+        "2": {etichetta: "Continuità assistenziale", descrizione: "Medico di continuità assistenziale", gruppo: "Medico", ordine: 2}
+        "3": {etichetta: "Specialista", descrizione: "Medico specialista", gruppo: "Medico", ordine: 3}
+        "4": {etichetta: "Trasferito", descrizione: "Trasferito da altro istituto", gruppo: "Trasferimento", ordine: 4}
+        "5": {etichetta: "Intervento 118", descrizione: "Intervento della centrale operativa 118", gruppo: "Emergenza territoriale", ordine: 5}
+        "6": {etichetta: "Decisione propria", descrizione: "Decisione propria del paziente", gruppo: "Decisione propria", ordine: 6}
+        "7": {etichetta: "Struttura penitenziaria", descrizione: "Struttura penitenziaria", gruppo: "Altro", ordine: 7}
+        "9": {etichetta: "Altro", descrizione: "Altro inviante", gruppo: "Altro", ordine: 8}
+        "0": {etichetta: "Non previsto", descrizione: "Non previsto dalla codifica", gruppo: "Non rilevato", ordine: 9}
+
+problema_principale:
+  descrizione: "Problema principale rilevato al triage"
+  cifre: 2
+  predefinita: emur
+  varianti:
+    emur:
+      descrizione: "Elenco nazionale EMUR 01-25 con estensione regionale 26-31"
+      codici:
+        "01": {etichetta: "Coma", descrizione: "Coma", gruppo: "Elenco nazionale", ordine: 1}
+        "02": {etichetta: "Sindrome neurologica acuta", descrizione: "Sindrome neurologica acuta", gruppo: "Elenco nazionale", ordine: 2}
+        "03": {etichetta: "Altri sintomi neurologici", descrizione: "Altri sintomi del sistema nervoso", gruppo: "Elenco nazionale", ordine: 3}
+        "04": {etichetta: "Dolore addominale", descrizione: "Dolore addominale", gruppo: "Elenco nazionale", ordine: 4}
+        "05": {etichetta: "Dolore toracico", descrizione: "Dolore toracico", gruppo: "Elenco nazionale", ordine: 5}
+        "06": {etichetta: "Dispnea", descrizione: "Dispnea", gruppo: "Elenco nazionale", ordine: 6}
+        "07": {etichetta: "Dolore precordiale", descrizione: "Dolore precordiale", gruppo: "Elenco nazionale", ordine: 7}
+        "08": {etichetta: "Shock", descrizione: "Shock", gruppo: "Elenco nazionale", ordine: 8}
+        "09": {etichetta: "Emorragia non traumatica", descrizione: "Emorragia non traumatica", gruppo: "Elenco nazionale", ordine: 9}
+        "10": {etichetta: "Trauma o ustione", descrizione: "Trauma o ustione", gruppo: "Elenco nazionale", ordine: 10}
+        "11": {etichetta: "Intossicazione", descrizione: "Intossicazione", gruppo: "Elenco nazionale", ordine: 11}
+        "12": {etichetta: "Febbre", descrizione: "Febbre", gruppo: "Elenco nazionale", ordine: 12}
+        "13": {etichetta: "Reazione allergica", descrizione: "Reazione allergica", gruppo: "Elenco nazionale", ordine: 13}
+        "14": {etichetta: "Alterazioni del ritmo", descrizione: "Alterazioni del ritmo cardiaco", gruppo: "Elenco nazionale", ordine: 14}
+        "15": {etichetta: "Ipertensione arteriosa", descrizione: "Ipertensione arteriosa", gruppo: "Elenco nazionale", ordine: 15}
+        "16": {etichetta: "Agitazione psicomotoria", descrizione: "Stato di agitazione psicomotoria", gruppo: "Elenco nazionale", ordine: 16}
+        "17": {etichetta: "Disturbi oculistici", descrizione: "Sintomi o disturbi oculistici", gruppo: "Elenco nazionale", ordine: 17}
+        "18": {etichetta: "Disturbi otorinolaringoiatrici", descrizione: "Sintomi o disturbi otorinolaringoiatrici", gruppo: "Elenco nazionale", ordine: 18}
+        "19": {etichetta: "Disturbi ostetrico-ginecologici", descrizione: "Sintomi o disturbi ostetrico-ginecologici", gruppo: "Elenco nazionale", ordine: 19}
+        "20": {etichetta: "Disturbi dermatologici", descrizione: "Sintomi o disturbi dermatologici", gruppo: "Elenco nazionale", ordine: 20}
+        "21": {etichetta: "Disturbi odontostomatologici", descrizione: "Sintomi o disturbi odontostomatologici", gruppo: "Elenco nazionale", ordine: 21}
+        "22": {etichetta: "Disturbi urologici", descrizione: "Sintomi o disturbi urologici", gruppo: "Elenco nazionale", ordine: 22}
+        "23": {etichetta: "Altri sintomi o disturbi", descrizione: "Altri sintomi o disturbi", gruppo: "Elenco nazionale", ordine: 23}
+        "24": {etichetta: "Accertamenti medico-legali", descrizione: "Accertamenti medico-legali", gruppo: "Elenco nazionale", ordine: 24}
+        "25": {etichetta: "Problema sociale", descrizione: "Problema sociale", gruppo: "Elenco nazionale", ordine: 25}
+        "26": {etichetta: "Caduta da altezza ridotta", descrizione: "Caduta da altezza non superiore alla statura del soggetto", gruppo: "Estensione regionale", ordine: 26}
+        "27": {etichetta: "Ustione", descrizione: "Ustione", gruppo: "Estensione regionale", ordine: 27}
+        "28": {etichetta: "Problema psichiatrico", descrizione: "Problema psichiatrico", gruppo: "Estensione regionale", ordine: 28}
+        "29": {etichetta: "Patologia respiratoria", descrizione: "Pneumologia o patologia respiratoria", gruppo: "Estensione regionale", ordine: 29}
+        "30": {etichetta: "Violenza altrui", descrizione: "Violenza subita da altri", gruppo: "Estensione regionale", ordine: 30}
+        "31": {etichetta: "Autolesionismo", descrizione: "Autolesionismo", gruppo: "Estensione regionale", ordine: 31}
+
+regime_erogazione:
+  descrizione: "Regime di erogazione della prestazione"
+  cifre: 1
+  predefinita: emur
+  varianti:
+    emur:
+      descrizione: "Codici nazionali 1, 2, 3, 9"
+      codici:
+        "1": {etichetta: "SSN", descrizione: "A carico del SSN, senza ticket", gruppo: "SSN", ordine: 1}
+        "2": {etichetta: "SSN con ticket", descrizione: "A carico del SSN con compartecipazione dell'assistito", gruppo: "SSN", ordine: 2}
+        "3": {etichetta: "STP", descrizione: "Stranieri temporaneamente presenti, a carico dello Stato", gruppo: "STP", ordine: 3}
+        "9": {etichetta: "Altro", descrizione: "Altro (terzo pagante o pagamento in proprio)", gruppo: "Altro", ordine: 4}
+
+reparto:
+  descrizione: "Disciplina del reparto di ricovero (codici ministeriali a 2 cifre)"
+  cifre: 2
+  predefinita: ministeriale
+  varianti:
+    ministeriale:
+      descrizione: "Elenco ministeriale delle discipline ospedaliere"
+      codici:
+        "01": {etichetta: "Allergologia", descrizione: "Allergologia", gruppo: "Area medica", ordine: 1}
+        "02": {etichetta: "Day hospital", descrizione: "Day hospital", gruppo: "Altro", ordine: 2}
+        "03": {etichetta: "Anatomia patologica", descrizione: "Anatomia ed istologia patologica", gruppo: "Altro", ordine: 3}
+        "05": {etichetta: "Angiologia", descrizione: "Angiologia", gruppo: "Area medica", ordine: 5}
+        "06": {etichetta: "Cardiochirurgia pediatrica", descrizione: "Cardiochirurgia pediatrica", gruppo: "Area chirurgica", ordine: 6}
+        "07": {etichetta: "Cardiochirurgia", descrizione: "Cardiochirurgia", gruppo: "Area chirurgica", ordine: 7}
+        "08": {etichetta: "Cardiologia", descrizione: "Cardiologia", gruppo: "Area medica", ordine: 8}
+        "09": {etichetta: "Chirurgia generale", descrizione: "Chirurgia generale", gruppo: "Area chirurgica", ordine: 9}
+        "10": {etichetta: "Chirurgia maxillo-facciale", descrizione: "Chirurgia maxillo-facciale", gruppo: "Area chirurgica", ordine: 10}
+        "11": {etichetta: "Chirurgia pediatrica", descrizione: "Chirurgia pediatrica", gruppo: "Area chirurgica", ordine: 11}
+        "12": {etichetta: "Chirurgia plastica", descrizione: "Chirurgia plastica", gruppo: "Area chirurgica", ordine: 12}
+        "13": {etichetta: "Chirurgia toracica", descrizione: "Chirurgia toracica", gruppo: "Area chirurgica", ordine: 13}
+        "14": {etichetta: "Chirurgia vascolare", descrizione: "Chirurgia vascolare", gruppo: "Area chirurgica", ordine: 14}
+        "15": {etichetta: "Medicina sportiva", descrizione: "Medicina sportiva", gruppo: "Area medica", ordine: 15}
+        "18": {etichetta: "Ematologia", descrizione: "Ematologia", gruppo: "Area medica", ordine: 18}
+        "19": {etichetta: "Malattie endocrine", descrizione: "Malattie endocrine, del ricambio e della nutrizione", gruppo: "Area medica", ordine: 19}
+        "20": {etichetta: "Immunologia", descrizione: "Immunologia", gruppo: "Area medica", ordine: 20}
+        "21": {etichetta: "Geriatria", descrizione: "Geriatria", gruppo: "Area medica", ordine: 21}
+        "24": {etichetta: "Malattie infettive", descrizione: "Malattie infettive e tropicali", gruppo: "Area medica", ordine: 24}
+        "25": {etichetta: "Medicina del lavoro", descrizione: "Medicina del lavoro", gruppo: "Area medica", ordine: 25}
+        "26": {etichetta: "Medicina generale", descrizione: "Medicina generale", gruppo: "Area medica", ordine: 26}
+        "27": {etichetta: "Medicina legale", descrizione: "Medicina legale", gruppo: "Altro", ordine: 27}
+        "28": {etichetta: "Unità spinale", descrizione: "Unità spinale", gruppo: "Riabilitazione e lungodegenza", ordine: 28}
+        "29": {etichetta: "Nefrologia", descrizione: "Nefrologia", gruppo: "Area medica", ordine: 29}
+        "30": {etichetta: "Neurochirurgia", descrizione: "Neurochirurgia", gruppo: "Area chirurgica", ordine: 30}
+        "31": {etichetta: "Nido", descrizione: "Nido", gruppo: "Materno-infantile", ordine: 31}
+        "32": {etichetta: "Neurologia", descrizione: "Neurologia", gruppo: "Area medica", ordine: 32}
+        "33": {etichetta: "Neuropsichiatria infantile", descrizione: "Neuropsichiatria infantile", gruppo: "Materno-infantile", ordine: 33}
+        "34": {etichetta: "Oculistica", descrizione: "Oculistica", gruppo: "Area chirurgica", ordine: 34}
+        "35": {etichetta: "Odontoiatria", descrizione: "Odontoiatria e stomatologia", gruppo: "Area chirurgica", ordine: 35}
+        "36": {etichetta: "Ortopedia e traumatologia", descrizione: "Ortopedia e traumatologia", gruppo: "Area chirurgica", ordine: 36}
+        "37": {etichetta: "Ostetricia e ginecologia", descrizione: "Ostetricia e ginecologia", gruppo: "Materno-infantile", ordine: 37}
+        "38": {etichetta: "Otorinolaringoiatria", descrizione: "Otorinolaringoiatria", gruppo: "Area chirurgica", ordine: 38}
+        "39": {etichetta: "Pediatria", descrizione: "Pediatria", gruppo: "Materno-infantile", ordine: 39}
+        "40": {etichetta: "Psichiatria", descrizione: "Psichiatria", gruppo: "Area medica", ordine: 40}
+        "41": {etichetta: "Medicina termale", descrizione: "Medicina termale", gruppo: "Altro", ordine: 41}
+        "42": {etichetta: "Tossicologia", descrizione: "Tossicologia", gruppo: "Area medica", ordine: 42}
+        "43": {etichetta: "Urologia", descrizione: "Urologia", gruppo: "Area chirurgica", ordine: 43}
+        "46": {etichetta: "Grandi ustioni pediatriche", descrizione: "Grandi ustioni pediatriche", gruppo: "Area chirurgica", ordine: 46}
+        "47": {etichetta: "Grandi ustioni", descrizione: "Grandi ustioni", gruppo: "Area chirurgica", ordine: 47}
+        "48": {etichetta: "Nefrologia (trapianto rene)", descrizione: "Nefrologia (abilitazione al trapianto di rene)", gruppo: "Area medica", ordine: 48}
+        "49": {etichetta: "Terapia intensiva", descrizione: "Terapia intensiva", gruppo: "Terapie intensive", ordine: 49}
+        "50": {etichetta: "Unità coronarica", descrizione: "Unità coronarica", gruppo: "Terapie intensive", ordine: 50}
+        "51": {etichetta: "Astanteria", descrizione: "Astanteria", gruppo: "Area medica", ordine: 51}
+        "52": {etichetta: "Dermatologia", descrizione: "Dermatologia", gruppo: "Area medica", ordine: 52}
+        "54": {etichetta: "Emodialisi", descrizione: "Emodialisi", gruppo: "Area medica", ordine: 54}
+        "55": {etichetta: "Farmacologia clinica", descrizione: "Farmacologia clinica", gruppo: "Area medica", ordine: 55}
+        "56": {etichetta: "Riabilitazione funzionale", descrizione: "Recupero e riabilitazione funzionale", gruppo: "Riabilitazione e lungodegenza", ordine: 56}
+        "57": {etichetta: "Fisiopatologia della riproduzione", descrizione: "Fisiopatologia della riproduzione umana", gruppo: "Materno-infantile", ordine: 57}
+        "58": {etichetta: "Gastroenterologia", descrizione: "Gastroenterologia", gruppo: "Area medica", ordine: 58}
+        "60": {etichetta: "Lungodegenti", descrizione: "Lungodegenti", gruppo: "Riabilitazione e lungodegenza", ordine: 60}
+        "61": {etichetta: "Medicina nucleare", descrizione: "Medicina nucleare", gruppo: "Area medica", ordine: 61}
+        "62": {etichetta: "Neonatologia", descrizione: "Neonatologia", gruppo: "Materno-infantile", ordine: 62}
+        "64": {etichetta: "Oncologia", descrizione: "Oncologia", gruppo: "Area medica", ordine: 64}
+        "65": {etichetta: "Oncoematologia pediatrica", descrizione: "Oncoematologia pediatrica", gruppo: "Materno-infantile", ordine: 65}
+        "66": {etichetta: "Oncoematologia", descrizione: "Oncoematologia", gruppo: "Area medica", ordine: 66}
+        "67": {etichetta: "Pensionanti", descrizione: "Pensionanti", gruppo: "Altro", ordine: 67}
+        "68": {etichetta: "Pneumologia", descrizione: "Pneumologia", gruppo: "Area medica", ordine: 68}
+        "69": {etichetta: "Radiologia", descrizione: "Radiologia", gruppo: "Altro", ordine: 69}
+        "70": {etichetta: "Radioterapia", descrizione: "Radioterapia", gruppo: "Area medica", ordine: 70}
+        "71": {etichetta: "Reumatologia", descrizione: "Reumatologia", gruppo: "Area medica", ordine: 71}
+        "73": {etichetta: "Terapia intensiva neonatale", descrizione: "Terapia intensiva neonatale", gruppo: "Terapie intensive", ordine: 73}
+        "74": {etichetta: "Radioterapia oncologica", descrizione: "Radioterapia oncologica", gruppo: "Area medica", ordine: 74}
+        "75": {etichetta: "Neuroriabilitazione", descrizione: "Neuroriabilitazione", gruppo: "Riabilitazione e lungodegenza", ordine: 75}
+        "76": {etichetta: "Neurochirurgia pediatrica", descrizione: "Neurochirurgia pediatrica", gruppo: "Area chirurgica", ordine: 76}
+        "77": {etichetta: "Nefrologia pediatrica", descrizione: "Nefrologia pediatrica", gruppo: "Materno-infantile", ordine: 77}
+        "78": {etichetta: "Urologia pediatrica", descrizione: "Urologia pediatrica", gruppo: "Area chirurgica", ordine: 78}
+        "94": {etichetta: "Terapia semi-intensiva", descrizione: "Terapia semi-intensiva", gruppo: "Terapie intensive", ordine: 94}
+        "96": {etichetta: "Terapia del dolore", descrizione: "Terapia del dolore", gruppo: "Area medica", ordine: 96}
+        "97": {etichetta: "Detenuti", descrizione: "Detenuti", gruppo: "Altro", ordine: 97}
+        "98": {etichetta: "Day surgery", descrizione: "Day surgery", gruppo: "Area chirurgica", ordine: 98}
+        "99": {etichetta: "Cure palliative", descrizione: "Cure palliative", gruppo: "Riabilitazione e lungodegenza", ordine: 99}
+
+cittadinanza:
+  descrizione: "Cittadinanza: codice ISTAT dello Stato a 3 cifre (100 = Italia)"
+  cifre: 3
+  predefinita: istat
+  file: cittadinanza.csv        # colonne: codice, paese, area, continente
+  varianti:
+    istat:
+      descrizione: "Codici ISTAT degli Stati esteri"
+      codici: {}                # riempiti da cittadinanza.csv
+
+icd9_capitoli:
+  descrizione: "Capitoli della classificazione ICD-9-CM (17 capitoli numerici, codici V e codici E)"
+  predefinita: icd9cm
+  varianti:
+    icd9cm:
+      descrizione: "Intervalli delle prime tre cifre (codici V: V01-V91; codici E: E000-E999)"
+      codici:
+        "01": {etichetta: "01 Malattie infettive e parassitarie", descrizione: "001-139", gruppo: "Numerici", ordine: 1, da: "001", a: "139"}
+        "02": {etichetta: "02 Tumori", descrizione: "140-239", gruppo: "Numerici", ordine: 2, da: "140", a: "239"}
+        "03": {etichetta: "03 Malattie endocrine e metaboliche", descrizione: "240-279: endocrine, nutrizionali, metaboliche e immunitarie", gruppo: "Numerici", ordine: 3, da: "240", a: "279"}
+        "04": {etichetta: "04 Sangue e organi ematopoietici", descrizione: "280-289", gruppo: "Numerici", ordine: 4, da: "280", a: "289"}
+        "05": {etichetta: "05 Disturbi mentali", descrizione: "290-319", gruppo: "Numerici", ordine: 5, da: "290", a: "319"}
+        "06": {etichetta: "06 Sistema nervoso e organi di senso", descrizione: "320-389", gruppo: "Numerici", ordine: 6, da: "320", a: "389"}
+        "07": {etichetta: "07 Sistema circolatorio", descrizione: "390-459", gruppo: "Numerici", ordine: 7, da: "390", a: "459"}
+        "08": {etichetta: "08 Apparato respiratorio", descrizione: "460-519", gruppo: "Numerici", ordine: 8, da: "460", a: "519"}
+        "09": {etichetta: "09 Apparato digerente", descrizione: "520-579", gruppo: "Numerici", ordine: 9, da: "520", a: "579"}
+        "10": {etichetta: "10 Apparato genitourinario", descrizione: "580-629", gruppo: "Numerici", ordine: 10, da: "580", a: "629"}
+        "11": {etichetta: "11 Gravidanza, parto e puerperio", descrizione: "630-679", gruppo: "Numerici", ordine: 11, da: "630", a: "679"}
+        "12": {etichetta: "12 Pelle e sottocutaneo", descrizione: "680-709", gruppo: "Numerici", ordine: 12, da: "680", a: "709"}
+        "13": {etichetta: "13 Sistema osteomuscolare", descrizione: "710-739: sistema osteomuscolare e tessuto connettivo", gruppo: "Numerici", ordine: 13, da: "710", a: "739"}
+        "14": {etichetta: "14 Malformazioni congenite", descrizione: "740-759", gruppo: "Numerici", ordine: 14, da: "740", a: "759"}
+        "15": {etichetta: "15 Condizioni perinatali", descrizione: "760-779: condizioni di origine perinatale", gruppo: "Numerici", ordine: 15, da: "760", a: "779"}
+        "16": {etichetta: "16 Sintomi e stati mal definiti", descrizione: "780-799: sintomi, segni e stati morbosi mal definiti", gruppo: "Numerici", ordine: 16, da: "780", a: "799"}
+        "17": {etichetta: "17 Traumatismi e avvelenamenti", descrizione: "800-999", gruppo: "Numerici", ordine: 17, da: "800", a: "999"}
+        "18": {etichetta: "18 Codici V", descrizione: "V01-V91: fattori che influenzano lo stato di salute e il ricorso ai servizi", gruppo: "Supplementari", ordine: 18, prefisso: "V"}
+        "19": {etichetta: "19 Codici E", descrizione: "E000-E999: cause esterne di traumatismi e avvelenamenti", gruppo: "Supplementari", ordine: 19, prefisso: "E"}

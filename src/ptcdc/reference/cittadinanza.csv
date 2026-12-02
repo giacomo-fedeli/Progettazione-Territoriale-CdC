@@ -1,0 +1,199 @@
+codice,paese,area,continente,iso2,iso3,codice_catastale
+100,Italia,Italia,Europa,IT,ITA,
+201,Albania,Europa extra UE,Europa,AL,ALB,Z100
+202,Andorra,Europa extra UE,Europa,AD,AND,Z101
+203,Austria,UE,Europa,AT,AUT,Z102
+206,Belgio,UE,Europa,BE,BEL,Z103
+209,Bulgaria,UE,Europa,BG,BGR,Z104
+212,Danimarca,UE,Europa,DK,DNK,Z107
+214,Finlandia,UE,Europa,FI,FIN,Z109
+215,Francia,UE,Europa,FR,FRA,Z110
+216,Germania,UE,Europa,DE,DEU,Z112
+219,Regno Unito,Europa extra UE,Europa,GB,GBR,Z114
+220,Grecia,UE,Europa,GR,GRC,Z115
+221,Irlanda,UE,Europa,IE,IRL,Z116
+223,Islanda,Europa extra UE,Europa,IS,ISL,Z117
+224,Serbia e Montenegro (stato cessato),Europa extra UE,Europa,,,
+225,Liechtenstein,Europa extra UE,Europa,LI,LIE,Z119
+226,Lussemburgo,UE,Europa,LU,LUX,Z120
+227,Malta,UE,Europa,MT,MLT,Z121
+229,Monaco,Europa extra UE,Europa,MC,MCO,Z123
+231,Norvegia,Europa extra UE,Europa,NO,NOR,Z125
+232,Paesi Bassi,UE,Europa,NL,NLD,Z126
+233,Polonia,UE,Europa,PL,POL,Z127
+234,Portogallo,UE,Europa,PT,PRT,Z128
+235,Romania,UE,Europa,RO,ROU,Z129
+236,San Marino,Europa extra UE,Europa,SM,SMR,Z130
+239,Spagna,UE,Europa,ES,ESP,Z131
+240,Svezia,UE,Europa,SE,SWE,Z132
+241,Svizzera,Europa extra UE,Europa,CH,CHE,Z133
+243,Ucraina,Europa extra UE,Europa,UA,UKR,Z138
+244,Ungheria,UE,Europa,HU,HUN,Z134
+245,Federazione russa,Europa extra UE,Europa,RU,RUS,Z154
+246,Stato della Città del Vaticano,Europa extra UE,Europa,VA,VAT,Z106
+247,Estonia,UE,Europa,EE,EST,Z144
+248,Lettonia,UE,Europa,LV,LVA,Z145
+249,Lituania,UE,Europa,LT,LTU,Z146
+250,Croazia,UE,Europa,HR,HRV,Z149
+251,Slovenia,UE,Europa,SI,SVN,Z150
+252,Bosnia-Erzegovina,Europa extra UE,Europa,BA,BIH,Z153
+253,Macedonia del Nord,Europa extra UE,Europa,MK,MKD,Z148
+254,Moldova,Europa extra UE,Europa,MD,MDA,Z140
+255,Slovacchia,UE,Europa,SK,SVK,Z155
+256,Bielorussia,Europa extra UE,Europa,BY,BLR,Z139
+257,Repubblica ceca,UE,Europa,CZ,CZE,Z156
+270,Montenegro,Europa extra UE,Europa,ME,MNE,Z159
+271,Serbia,Europa extra UE,Europa,RS,SRB,Z158
+272,Kosovo,Europa extra UE,Europa,,KOS,Z160
+301,Afghanistan,Extra Europa,Asia,AF,AFG,Z200
+302,Arabia Saudita,Extra Europa,Asia,SA,SAU,Z203
+304,Bahrein,Extra Europa,Asia,BH,BHR,Z204
+305,Bangladesh,Extra Europa,Asia,BD,BGD,Z249
+306,Bhutan,Extra Europa,Asia,BT,BTN,Z205
+307,Myanmar/Birmania,Extra Europa,Asia,MM,MMR,Z206
+309,Brunei Darussalam,Extra Europa,Asia,BN,BRN,Z207
+310,Cambogia,Extra Europa,Asia,KH,KHM,Z208
+311,Sri Lanka,Extra Europa,Asia,LK,LKA,Z209
+314,Cina,Extra Europa,Asia,CN,CHN,Z210
+315,Cipro,UE,Europa,CY,CYP,Z211
+319,Corea del Nord,Extra Europa,Asia,KP,PRK,Z214
+320,Corea del Sud,Extra Europa,Asia,KR,KOR,Z213
+322,Emirati Arabi Uniti,Extra Europa,Asia,AE,ARE,Z215
+323,Filippine,Extra Europa,Asia,PH,PHL,Z216
+326,Giappone,Extra Europa,Asia,JP,JPN,Z219
+327,Giordania,Extra Europa,Asia,JO,JOR,Z220
+330,India,Extra Europa,Asia,IN,IND,Z222
+331,Indonesia,Extra Europa,Asia,ID,IDN,Z223
+332,Iran,Extra Europa,Asia,IR,IRN,Z224
+333,Iraq,Extra Europa,Asia,IQ,IRQ,Z225
+334,Israele,Extra Europa,Asia,IL,ISR,Z226
+335,Kuwait,Extra Europa,Asia,KW,KWT,Z227
+336,Laos,Extra Europa,Asia,LA,LAO,Z228
+337,Libano,Extra Europa,Asia,LB,LBN,Z229
+338,Timor Leste,Extra Europa,Asia,TL,TLS,Z242
+339,Maldive,Extra Europa,Asia,MV,MDV,Z232
+340,Malaysia,Extra Europa,Asia,MY,MYS,Z247
+341,Mongolia,Extra Europa,Asia,MN,MNG,Z233
+342,Nepal,Extra Europa,Asia,NP,NPL,Z234
+343,Oman,Extra Europa,Asia,OM,OMN,Z235
+344,Pakistan,Extra Europa,Asia,PK,PAK,Z236
+345,Qatar,Extra Europa,Asia,QA,QAT,Z237
+346,Singapore,Extra Europa,Asia,SG,SGP,Z248
+348,Siria,Extra Europa,Asia,SY,SYR,Z240
+349,Thailandia,Extra Europa,Asia,TH,THA,Z241
+351,Turchia,Europa extra UE,Europa,TR,TUR,Z243
+353,Vietnam,Extra Europa,Asia,VN,VNM,Z251
+354,Yemen,Extra Europa,Asia,YE,YEM,Z246
+356,Kazakhstan,Extra Europa,Asia,KZ,KAZ,Z255
+357,Uzbekistan,Extra Europa,Asia,UZ,UZB,Z259
+358,Armenia,Extra Europa,Asia,AM,ARM,Z252
+359,Azerbaigian,Extra Europa,Asia,AZ,AZE,Z253
+360,Georgia,Extra Europa,Asia,GE,GEO,Z254
+361,Kirghizistan,Extra Europa,Asia,KG,KGZ,Z256
+362,Tagikistan,Extra Europa,Asia,TJ,TJK,Z257
+363,Taiwan,Extra Europa,Asia,TW,TWN,Z217
+364,Turkmenistan,Extra Europa,Asia,TM,TKM,Z258
+401,Algeria,Extra Europa,Africa,DZ,DZA,Z301
+402,Angola,Extra Europa,Africa,AO,AGO,Z302
+404,Costa d'Avorio,Extra Europa,Africa,CI,CIV,Z313
+406,Benin,Extra Europa,Africa,BJ,BEN,Z314
+408,Botswana,Extra Europa,Africa,BW,BWA,Z358
+409,Burkina Faso,Extra Europa,Africa,BF,BFA,Z354
+410,Burundi,Extra Europa,Africa,BI,BDI,Z305
+411,Camerun,Extra Europa,Africa,CM,CMR,Z306
+413,Capo Verde,Extra Europa,Africa,CV,CPV,Z307
+414,Repubblica Centrafricana,Extra Europa,Africa,CF,CAF,Z308
+415,Ciad,Extra Europa,Africa,TD,TCD,Z309
+417,Comore,Extra Europa,Africa,KM,COM,Z310
+418,Congo,Extra Europa,Africa,CG,COG,Z311
+419,Egitto,Extra Europa,Africa,EG,EGY,Z336
+420,Etiopia,Extra Europa,Africa,ET,ETH,Z315
+421,Gabon,Extra Europa,Africa,GA,GAB,Z316
+422,Gambia,Extra Europa,Africa,GM,GMB,Z317
+423,Ghana,Extra Europa,Africa,GH,GHA,Z318
+424,Gibuti,Extra Europa,Africa,DJ,DJI,Z361
+425,Guinea,Extra Europa,Africa,GN,GIN,Z319
+426,Guinea-Bissau,Extra Europa,Africa,GW,GNB,Z320
+427,Guinea equatoriale,Extra Europa,Africa,GQ,GNQ,Z321
+428,Kenya,Extra Europa,Africa,KE,KEN,Z322
+429,Lesotho,Extra Europa,Africa,LS,LSO,Z359
+430,Liberia,Extra Europa,Africa,LR,LBR,Z325
+431,Libia,Extra Europa,Africa,LY,LBY,Z326
+432,Madagascar,Extra Europa,Africa,MG,MDG,Z327
+434,Malawi,Extra Europa,Africa,MW,MWI,Z328
+435,Mali,Extra Europa,Africa,ML,MLI,Z329
+436,Marocco,Extra Europa,Africa,MA,MAR,Z330
+437,Mauritania,Extra Europa,Africa,MR,MRT,Z331
+438,Maurizio,Extra Europa,Africa,MU,MUS,Z332
+440,Mozambico,Extra Europa,Africa,MZ,MOZ,Z333
+441,Namibia,Extra Europa,Africa,NA,NAM,Z300
+442,Niger,Extra Europa,Africa,NE,NER,Z334
+443,Nigeria,Extra Europa,Africa,NG,NGA,Z335
+446,Ruanda,Extra Europa,Africa,RW,RWA,Z338
+448,Sao Tomé e Principe,Extra Europa,Africa,ST,STP,Z341
+449,Seychelles,Extra Europa,Africa,SC,SYC,Z342
+450,Senegal,Extra Europa,Africa,SN,SEN,Z343
+451,Sierra Leone,Extra Europa,Africa,SL,SLE,Z344
+453,Somalia,Extra Europa,Africa,SO,SOM,Z345
+454,Sudafrica,Extra Europa,Africa,ZA,ZAF,Z347
+455,Sudan,Extra Europa,Africa,SD,SDN,Z348
+456,Eswatini,Extra Europa,Africa,SZ,SWZ,Z349
+457,Tanzania,Extra Europa,Africa,TZ,TZA,Z357
+458,Togo,Extra Europa,Africa,TG,TGO,Z351
+460,Tunisia,Extra Europa,Africa,TN,TUN,Z352
+461,Uganda,Extra Europa,Africa,UG,UGA,Z353
+463,Repubblica Democratica del Congo,Extra Europa,Africa,CD,COD,Z312
+464,Zambia,Extra Europa,Africa,ZM,ZMB,Z355
+465,Zimbabwe,Extra Europa,Africa,ZW,ZWE,Z337
+466,Eritrea,Extra Europa,Africa,ER,ERI,Z368
+467,Sud Sudan,Extra Europa,Africa,SS,SSD,Z907
+503,Antigua e Barbuda,Extra Europa,America,AG,ATG,Z532
+505,Bahamas,Extra Europa,America,BS,BHS,Z502
+506,Barbados,Extra Europa,America,BB,BRB,Z522
+507,Belize,Extra Europa,America,BZ,BLZ,Z512
+509,Canada,Extra Europa,America,CA,CAN,Z401
+513,Costa Rica,Extra Europa,America,CR,CRI,Z503
+514,Cuba,Extra Europa,America,CU,CUB,Z504
+515,Dominica,Extra Europa,America,DM,DMA,Z526
+516,Repubblica Dominicana,Extra Europa,America,DO,DOM,Z505
+517,El Salvador,Extra Europa,America,SV,SLV,Z506
+518,Giamaica,Extra Europa,America,JM,JAM,Z507
+519,Grenada,Extra Europa,America,GD,GRD,Z524
+523,Guatemala,Extra Europa,America,GT,GTM,Z509
+524,Haiti,Extra Europa,America,HT,HTI,Z510
+525,Honduras,Extra Europa,America,HN,HND,Z511
+527,Messico,Extra Europa,America,MX,MEX,Z514
+529,Nicaragua,Extra Europa,America,NI,NIC,Z515
+530,Panama,Extra Europa,America,PA,PAN,Z516
+532,Santa Lucia,Extra Europa,America,LC,LCA,Z527
+533,Saint Vincent e Grenadine,Extra Europa,America,VC,VCT,Z528
+534,Saint Kitts e Nevis,Extra Europa,America,KN,KNA,Z533
+536,Stati Uniti d'America,Extra Europa,America,US,USA,Z404
+602,Argentina,Extra Europa,America,AR,ARG,Z600
+604,Bolivia,Extra Europa,America,BO,BOL,Z601
+605,Brasile,Extra Europa,America,BR,BRA,Z602
+606,Cile,Extra Europa,America,CL,CHL,Z603
+608,Colombia,Extra Europa,America,CO,COL,Z604
+609,Ecuador,Extra Europa,America,EC,ECU,Z605
+612,Guyana,Extra Europa,America,GY,GUY,Z606
+614,Paraguay,Extra Europa,America,PY,PRY,Z610
+615,Perù,Extra Europa,America,PE,PER,Z611
+616,Suriname,Extra Europa,America,SR,SUR,Z608
+617,Trinidad e Tobago,Extra Europa,America,TT,TTO,Z612
+618,Uruguay,Extra Europa,America,UY,URY,Z613
+619,Venezuela,Extra Europa,America,VE,VEN,Z614
+701,Australia,Extra Europa,Oceania,AU,AUS,Z700
+703,Figi,Extra Europa,Oceania,FJ,FJI,Z704
+708,Kiribati,Extra Europa,Oceania,KI,KIR,Z731
+712,Isole Marshall,Extra Europa,Oceania,MH,MHL,Z711
+713,Stati Federati di Micronesia,Extra Europa,Oceania,FM,FSM,Z735
+715,Nauru,Extra Europa,Oceania,NR,NRU,Z713
+719,Nuova Zelanda,Extra Europa,Oceania,NZ,NZL,Z719
+720,Palau,Extra Europa,Oceania,PW,PLW,Z734
+721,Papua Nuova Guinea,Extra Europa,Oceania,PG,PNG,Z730
+725,Isole Salomone,Extra Europa,Oceania,SB,SLB,Z724
+727,Samoa,Extra Europa,Oceania,WS,WSM,Z726
+730,Tonga,Extra Europa,Oceania,TO,TON,Z728
+731,Tuvalu,Extra Europa,Oceania,TV,TUV,Z732
+732,Vanuatu,Extra Europa,Oceania,VU,VUT,Z733
+901,Isole minori esterne degli Stati Uniti,Extra Europa,Oceania,,,
