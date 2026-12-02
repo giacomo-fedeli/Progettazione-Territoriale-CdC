@@ -153,7 +153,7 @@ def _righe_strutture() -> list[dict]:
     for i in range(10):   # pediatrico: 9 su 10 sotto i 15 anni
         righe.append({"dt_arrivo": f"2025-01-{i + 1:02d} 10:00", "codice_struttura": "030102", "eta": 5 if i else 40})
     for i in range(5):    # ostetrico: problema 19 o capitolo gravidanza
-        righe.append({"dt_arrivo": f"2025-02-{i + 1:02d} 10:00", "codice_struttura": "030003", "eta": 30,
+        righe.append({"dt_arrivo": f"2025-02-{i + 1:02d} 10:00", "codice_struttura": "000123", "eta": 30,
                       "problema_principale": "19" if i < 3 else "23",
                       "diagnosi_capitolo": "11 Gravidanza, parto e puerperio" if i == 3 else None})
     for i in range(4):
@@ -164,12 +164,12 @@ def _righe_strutture() -> list[dict]:
 def test_struttura_tipo_dedotto_e_conteggi():
     st = dims.dim_struttura(_fact(_righe_strutture())).set_index("codice_struttura")
     assert st.loc["030102", "tipo"] == "Pediatrico"
-    assert st.loc["030003", "tipo"] == "Ostetrico-ginecologico"
+    assert st.loc["000123", "tipo"] == "Ostetrico-ginecologico"
     assert st.loc["PS9", "tipo"] == "Generale"
     assert (st["tipo_fonte"] == "dedotto dai dati").all()
     assert st.loc["030102", "accessi"] == 10 and st.loc["PS9", "nome"] == "PS9"
-    assert st.loc["030003", "primo_giorno"] == pd.Timestamp("2025-02-01")
-    assert st.loc["030003", "ultimo_giorno"] == pd.Timestamp("2025-02-05")
+    assert st.loc["000123", "primo_giorno"] == pd.Timestamp("2025-02-01")
+    assert st.loc["000123", "ultimo_giorno"] == pd.Timestamp("2025-02-05")
     soglia_alta = dims.dim_struttura(_fact(_righe_strutture()), parametri={"strutture.quota_pediatrici_min": 0.95})
     assert soglia_alta.set_index("codice_struttura").loc["030102", "tipo"] == "Generale"
 
@@ -178,17 +178,17 @@ def test_struttura_con_tabella_utente():
     rif = riferimenti.comuni()
     pavia = rif[(rif["comune"] == "Pavia") & (rif["sigla_prov"] == "PV")].iloc[0]
     utente = pd.DataFrame({
-        "Codice": [30003, "PS9", "PS-NUOVO"],          # 30003: zeri iniziali persi nel foglio Excel
+        "Codice": [123, "PS9", "PS-NUOVO"],          # 123: zeri iniziali persi nel foglio Excel
         "Denominazione": ["PS Alfa", "PS Beta", "PS Gamma"],
         "Comune": ["Pavia", str(int(pavia["cod_istat"])), "Comune inesistente"],
         "Tipo PS": ["ostetrico", None, "generale"],
         "Presidio": ["A", "B", "C"],
     })
     st = dims.dim_struttura(_fact(_righe_strutture()), utente).set_index("codice_struttura")
-    assert st.loc["030003", "nome"] == "PS Alfa" and st.loc["030003", "tipo"] == "Ostetrico-ginecologico"
-    assert st.loc["030003", "tipo_fonte"] == "tabella utente"
-    assert st.loc["030003", "comune_sede"] == pavia["cod_istat"] and st.loc["PS9", "comune_sede"] == pavia["cod_istat"]
-    assert st.loc["030003", "lat"] == pytest.approx(pavia["lat"]) and st.loc["030003", "comune_sede_nome"] == "Pavia"
+    assert st.loc["000123", "nome"] == "PS Alfa" and st.loc["000123", "tipo"] == "Ostetrico-ginecologico"
+    assert st.loc["000123", "tipo_fonte"] == "tabella utente"
+    assert st.loc["000123", "comune_sede"] == pavia["cod_istat"] and st.loc["PS9", "comune_sede"] == pavia["cod_istat"]
+    assert st.loc["000123", "lat"] == pytest.approx(pavia["lat"]) and st.loc["000123", "comune_sede_nome"] == "Pavia"
     assert st.loc["PS9", "tipo"] == "Generale" and st.loc["PS9", "tipo_fonte"] == "dedotto dai dati"
     assert st.loc["PS-NUOVO", "accessi"] == 0 and pd.isna(st.loc["PS-NUOVO", "comune_sede"])
     assert st.loc["030102", "nome"] == "030102"

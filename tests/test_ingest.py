@@ -33,10 +33,10 @@ def alternativo() -> pd.DataFrame:
 # --- lettura -------------------------------------------------------------------------------------
 
 def test_leggi_csv_punto_e_virgola_conserva_zeri():
-    testo = "residenza;diagn_pr;valore\n012133;0059;12,5\n001001;V700;3\n"
+    testo = "residenza;diagn_pr;valore\n018110;0059;12,5\n001001;V700;3\n"
     df = io.leggi_tabella(testo.encode("cp1252"), nome_file="prova.csv")
     assert list(df.columns) == ["residenza", "diagn_pr", "valore"]
-    assert df["residenza"].tolist() == ["012133", "001001"]
+    assert df["residenza"].tolist() == ["018110", "001001"]
     assert df["diagn_pr"].tolist() == ["0059", "V700"]
 
 

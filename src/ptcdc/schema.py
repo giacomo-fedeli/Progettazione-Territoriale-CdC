@@ -57,7 +57,7 @@ CAMPI: tuple[Campo, ...] = (
           "Codice del Pronto Soccorso o del presidio. Se manca, tutti gli accessi vanno a un'unica struttura.",
           _a("codice_istituto", "cod_istituto", "codice_ps", "cod_ps", "struttura", "codice_struttura",
              "presidio", "codice_presidio", "hsp11", "sts11", "facility", "facility_id", "hospital",
-             "hospital_id", "site", "site_id", "ed_code", "department"), "030010"),
+             "hospital_id", "site", "site_id", "ed_code", "department"), "PS01"),
     Campo("id_paziente", "Identificativo paziente", ID, CONSIGLIATO, "paziente",
           "Codice pseudonimo del paziente. Serve per ritorni entro 72 ore e utenti frequenti. "
           "Viene pseudonimizzato di nuovo al caricamento.",
@@ -85,7 +85,7 @@ CAMPI: tuple[Campo, ...] = (
           "999 + codice Stato = residente all'estero.",
           _a("residenza", "comune_residenza", "cod_comune_residenza", "codice_comune_residenza", "comune",
              "comune_res", "istat_residenza", "codice_istat_residenza", "cod_istat_residenza",
-             "municipality", "residence", "residence_code", "home_municipality"), "012133"),
+             "municipality", "residence", "residence_code", "home_municipality"), "018110"),
     # --- tempi --------------------------------------------------------------------------------
     Campo("dt_arrivo", "Data e ora di arrivo", DATETIME, OBBLIGATORIO, "tempi",
           "Momento dell'arrivo o dell'accettazione. In alternativa due colonne: data e ora.",
