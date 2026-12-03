@@ -86,32 +86,36 @@ Libreria:
 - [x] Esportazione del modello a stella (Parquet, CSV, Excel) con manifest e dizionario dati.
 - [x] Generatore di dati sintetici e due dataset dimostrativi (stile EMUR e stile "diverso" per provare la mappatura).
 
-Applicazione:
-- [ ] Home con spiegazione, avviso privacy e pulsante "prova con dati dimostrativi".
-- [ ] Guida alle colonne con modello Excel scaricabile.
-- [ ] Percorso dati: carica → mappa → compatibilità → elabora.
-- [ ] Pagine di analisi: panoramica, flussi, attese e permanenza, territorio, domanda CdC.
-- [ ] Pagina esportazione.
+Applicazione (19 pagine):
+- [x] Home con spiegazione, avviso privacy e pulsante "prova con dati dimostrativi".
+- [x] Guida alle colonne con modello Excel scaricabile.
+- [x] Percorso dati: carica → mappa → compatibilità → elabora (profili di mappatura salvabili).
+- [x] Pagine di analisi: panoramica, flussi, attese e permanenza, territorio (mappa, tassi grezzi e standardizzati), pazienti e diagnosi.
+- [x] Pagine CdC: domanda potenziale (regole modificabili, imbuto, motivi, scenari, orari, confronto tra preset), rete delle sedi, confronto con una rete di riferimento, code e personale.
+- [x] Pagina esportazione (zip Parquet/CSV, Excel, versione pubblicabile) e pagine Metodo, Parametri, Privacy.
+- [x] Filtri globali di periodo e struttura; nessuna tabella con righe di singoli accessi.
 
 Qualità:
-- [~] Test automatici della libreria (283, verdi) e dell'app.
-- [x] Confronto con i numeri di controllo di un dataset reale (vedi §7): tutti coincidono.
-- [ ] README del repository.
+- [x] Test automatici della libreria e dell'app (419, verdi; l'app è provata con AppTest su tutte le pagine).
+- [x] Confronto con i numeri di controllo di un dataset reale (vedi §7): tutti coincidono, anche rete e code.
+- [x] README del repository e guida alle colonne generata dallo schema.
+- [ ] Prova visiva nel browser da parte dell'utente.
 
 ### Fase 2 · Versione 0.2 "approfondimenti"
 
-Le voci segnate sono pronte nella libreria; le pagine dell'app arrivano con la Fase 1.
+Le voci segnate sono pronte nella libreria e hanno la loro pagina nell'app.
 
 - [x] Rete CdC: p-median esatto, copertura massima, scelta automatica del numero di sedi, frontiera 1..N, hub e spoke secondo DM 77, capacità, personale e costi con preset (basso / base / alto).
+- [x] Rete robusta per territori ampi: candidati in più nelle aree isolate e numero minimo di sedi per stare entro la distanza massima (la frontiera parte da lì).
 - [x] Confronto con una rete di riferimento caricata dall'utente (stessi criteri, scarto = proposta − riferimento).
 - [x] Equità: distanza media e P90, quota entro X km o minuti, indice di Gini, comuni peggio serviti.
 - [x] Matrice dei tempi di viaggio caricabile (per esempio le matrici ISTAT), con ripiego sulla distanza in linea d'aria per un fattore strada.
 - [x] Modelli di coda per struttura e turno o per ora: Erlang C, medici minimi, scenario con deviazione verso le CdC, classi di priorità.
 - [x] Tassi standardizzati per età (popolazione standard europea 2013) con intervalli di confidenza.
 - [~] Griglia di sensibilità tra preset di regole CdC (confronto tra due preset fatto).
-- [ ] Registro dei parametri modificabile dall'app.
+- [x] Registro dei parametri modificabile dall'app (con scarico e caricamento YAML).
 - [ ] Modello Power BI (PBIP) che legge la cartella esportata, con misure principali e alcune pagine.
-- [ ] Documentazione di metodo (indicatori, domanda CdC, rete, code, limiti).
+- [~] Documentazione di metodo (indicatori, domanda CdC, rete, code, limiti): pagina Metodo nell'app fatta; manca la versione in `docs/`.
 
 ### Fase 3 · Versione 0.3 "pubblicazione"
 

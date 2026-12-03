@@ -203,6 +203,45 @@ def test_frontiera_k_consigliato():
     assert fr.loc[fr["k"] == 2, "km_medio"].iloc[0] == pytest.approx(4 / 6)
 
 
+def test_k_minimo_e_frontiera_estesa():
+    dom, dist = _linea([0, 1, 2, 10, 11, 12, 20, 21, 22])
+    assert network.k_minimo(dom, dist, 2) == 3          # una sede al centro di ogni gruppo
+    assert network.k_minimo(dom, dist, 0.5) == 9         # ogni comune deve avere la sua sede
+    assert network.k_minimo(dom, dist, None) == 1
+    par = {"rete": {"copertura_km": 1, "copertura_quota_obiettivo": 0.9, "distanza_massima_km": 2,
+                    "numero_massimo_sedi": 2, "sedi_obbligate": []}}
+    fr = network.frontiera(dom, dist, parametri=par, valuta=False)
+    assert fr.attrs["k_esteso"] and fr.attrs["k_minimo"] == 3
+    assert fr["k"].tolist() == [3, 4, 5, 6, 7, 8]
+    assert (fr["stato"] == network.STATO_OTTIMO).all()
+    assert fr.attrs["k_consigliato"] == 3
+
+
+def test_frontiera_senza_soluzioni_ha_tutte_le_colonne():
+    dom, dist = _linea([0, 1, 2, 10, 11, 12], candidati=[0, 1])
+    par = dict(PAR, rete=dict(PAR["rete"], distanza_massima_km=5, numero_massimo_sedi=2))
+    fr = network.frontiera(dom, dist, parametri=par)
+    assert fr["k"].tolist() == [1, 2] and not fr.attrs["k_esteso"] and fr.attrs["k_minimo"] is None
+    assert {"n_hub", "gestite", "costo_annuo", "costo_per_visita", "messaggio"} <= set(fr.columns)
+    assert fr["messaggio"].str.contains("entro 5 km").all()
+    assert fr.attrs["k_consigliato"] is None
+
+
+def test_candidati_aree_isolate():
+    com = _comuni_prova().iloc[:4]                      # quattro comuni in fila, ~7,2 km stradali l'uno dall'altro
+    dom = pd.DataFrame({"cod_istat": com["cod_istat"], "popolazione": [20000, 8000, 3000, 1000],
+                        "in_territorio": True})
+    par = {"rete": {"popolazione_minima_sede": 5000, "distanza_massima_km": 10, "fattore_strada": 1.3,
+                    "sedi_obbligate": []}}
+    c = network.candidati(dom, com, par)
+    assert c["cod_istat"].tolist() == ["001001", "001002", "001003"]
+    assert c.set_index("cod_istat").loc["001003", "motivo"] == "area isolata"   # il più popoloso vicino a 001004
+    senza = network.candidati(dom, com, {"rete": dict(par["rete"], copri_aree_isolate=False)})
+    assert senza["cod_istat"].tolist() == ["001001", "001002"]
+    nessun_limite = network.candidati(dom, com, {"rete": dict(par["rete"], distanza_massima_km=None)})
+    assert nessun_limite["cod_istat"].tolist() == ["001001", "001002"]
+
+
 # ---------------------------------------------------------------------------------------------
 # Valutazione e confronto
 # ---------------------------------------------------------------------------------------------
@@ -266,10 +305,12 @@ def test_valuta_rete_medici_dal_picco():
 def test_valuta_rete_stima_le_coppie_mancanti():
     com = _comuni_prova().iloc[:4]
     dom = com.rename(columns={"pop_tot": "popolazione"}).assign(domanda=100.0, in_territorio=True)
-    dist = network.matrice_distanze(com, com.iloc[[0]], PAR)
-    v = network.valuta_rete(["001001", "001004"], dom, dist, PAR)
-    assert v["kpi"]["comuni_non_assegnati"] == 0 and v["note"]
+    stimate = network.matrice_distanze(com, com.iloc[[0]], PAR)
+    v = network.valuta_rete(["001001", "001004"], dom, stimate, PAR)
+    assert v["kpi"]["comuni_non_assegnati"] == 0 and not v["note"]      # tutto stimato: niente da segnalare
     assert v["assegnazione"].set_index("comune").loc["001004", "sede"] == "001004"
+    utente = stimate.drop(columns="fonte")                                # matrice data dall'utente, incompleta
+    assert network.valuta_rete(["001001", "001004"], dom, utente, PAR)["note"]
 
 
 def test_gini_e_quantile():

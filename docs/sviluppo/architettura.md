@@ -331,4 +331,4 @@ def genera(n_giorni=365, inizio="2025-01-01", accessi_giorno=250, strutture=3, p
 
 - `tests/` con pytest. Ogni modulo ha test con piccoli DataFrame scritti a mano.
 - Test di integrazione su dati sintetici.
-- Test di confronto con i dati reali solo se esiste la variabile d'ambiente `PTCDC_DATI_REALI` (cartella privata, fuori dal repository); altrimenti saltati.
+- Test di confronto con i dati reali solo se esiste la variabile d'ambiente `PTCDC_CONTROLLO` (file YAML con i numeri attesi, fuori dal repository); altrimenti saltati.

@@ -12,7 +12,7 @@ app_lib/
   filtri.py                 filtri globali (periodo, strutture) e fact filtrata
   grafici.py                costruttori di opzioni ECharts (barre, linee, heatmap, sankey, imbuto, piramide)
   mappe.py                  mappe pydeck (coropleta comuni, sedi CdC, bacini)
-  formati.py                numeri e date all'italiana (75.664; 9,84 mln €; 37 min; 2 h 58 min)
+  formati.py                numeri e date all'italiana (12.345; 1,23 mln €; 25 min; 1 h 40 min)
   componenti.py             riga di KPI, stato vuoto con invito a caricare i dati, note di metodo
 .streamlit/config.toml      tema e limiti (niente enableAgentApi qui)
 ```

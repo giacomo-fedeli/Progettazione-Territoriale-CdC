@@ -44,7 +44,7 @@ pip install -e ".[app]"
 streamlit run streamlit_app.py
 ```
 
-Nell'app premi **Usa i dati dimostrativi**.
+Nella pagina iniziale premi **Prova con i dati dimostrativi**.
 
 ### Con i tuoi dati
 
@@ -100,7 +100,7 @@ print(cdc.riepilogo_classi(ris.fact))
 - **Triage**: accetta i codici a colori e i 5 livelli delle linee di indirizzo nazionali del 2019; la corrispondenza tra i due sistemi è un parametro modificabile.
 - **Territorio**: tassi annui per 1.000 residenti (popolazione ISTAT) e tassi standardizzati per età con la popolazione standard europea 2013.
 - **Domanda CdC**: ogni criterio (triage, diagnosi, esito, durata, ...) dà vero / falso / non valutabile; l'accesso è *compatibile*, *non compatibile* o *non classificabile*. Le regole sono preset YAML modificabili.
-- **Rete**: p-median esatto (programmazione lineare intera con HiGHS), scelta del numero di sedi sulla copertura entro X km, hub se il bacino supera 40.000 abitanti (DM 77/2022), capacità, personale e costi con ipotesi esplicite.
+- **Rete**: p-median esatto (programmazione lineare intera con HiGHS), scelta del numero di sedi sulla copertura entro X km, hub se il bacino supera 40.000 abitanti (DM 77/2022), capacità, personale e costi con ipotesi esplicite. Nei territori ampi lo strumento aggiunge un candidato nelle aree isolate e calcola il numero minimo di sedi per restare entro la distanza massima.
 - **Code**: modello M/M/c (Erlang C) per struttura e turno, medici minimi per un'attesa obiettivo.
 
 Il registro dei parametri ([`src/ptcdc/config/parametri.yaml`](src/ptcdc/config/parametri.yaml)) indica per ogni valore unità, fonte e se è un'ipotesi.

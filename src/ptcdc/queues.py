@@ -479,16 +479,19 @@ def tabella_turni(fact: pd.DataFrame, personale: pd.DataFrame | None = None, par
 
 
 def riepilogo_turni(tabella: pd.DataFrame) -> dict:
-    """Conteggi semplici da `tabella_turni`: celle critiche, instabili, medici in organico, minimi, mancanti."""
+    """Conteggi semplici da `tabella_turni`: celle critiche, instabili, medici in organico, minimi, mancanti.
+
+    Senza personale indicato, medici_in_organico e medici_mancanti sono None (non 0)."""
     def _conta(col: str) -> dict:
         s = tabella[col].astype("string")
         return {"critici_o_instabili": int(s.isin([STATO_CRITICO, STATO_INSTABILE]).sum()),
                 "instabili": int(s.eq(STATO_INSTABILE).sum())}
 
+    senza_organico = bool(tabella["medici"].isna().all())     # personale non indicato: niente da confrontare
     out = {"celle": int(len(tabella)), **_conta("stato"),
-           "medici_in_organico": int(tabella["medici"].sum()),
+           "medici_in_organico": None if senza_organico else int(tabella["medici"].sum()),
            "medici_minimi": int(tabella["medici_minimi"].sum()),
-           "medici_mancanti": int(tabella["medici_mancanti"].sum())}
+           "medici_mancanti": None if senza_organico else int(tabella["medici_mancanti"].sum())}
     if "stato_cdc" in tabella.columns:
         c = _conta("stato_cdc")
         out.update({"critici_o_instabili_cdc": c["critici_o_instabili"], "instabili_cdc": c["instabili"],

@@ -90,6 +90,8 @@ rete:
   popolazione_minima_sede: {valore: 5000, unita: "abitanti", stato: ipotesi}
   sedi_obbligate: []                    # codici ISTAT o nomi di comuni
   distanza_massima_km: {valore: 15, unita: "km", stato: ipotesi}
+  copri_aree_isolate: {valore: true, stato: ipotesi,
+                       nota: "I comuni senza candidati entro distanza_massima_km ricevono un candidato in più (il comune vicino che ne raggiunge di più)"}
   copertura_km: {valore: 10, unita: "km", stato: ipotesi}
   copertura_quota_obiettivo: {valore: 0.9, stato: ipotesi,
                               nota: "Il numero di sedi è il più piccolo che copre questa quota entro copertura_km"}

@@ -73,6 +73,12 @@ def _codice_istat(s) -> pd.Series:
     return pd.Series(pd.array(out, dtype="string"), index=s.index)
 
 
+def _it(x: float, decimali: int | None = None) -> str:
+    """Numero per i messaggi, con la virgola decimale: 17,3 (decimali=1) oppure 12,5 / 15 (formato g)."""
+    t = f"{float(x):g}" if decimali is None else f"{float(x):.{decimali}f}"
+    return t.replace(".", ",")
+
+
 def _num(s) -> np.ndarray:
     return pd.to_numeric(pd.Series(s), errors="coerce").astype("float64").to_numpy()
 
@@ -442,10 +448,57 @@ def risolvi_comuni(nomi_o_codici: Iterable | str, comuni: pd.DataFrame | None = 
     return list(dict.fromkeys(trovati)), non_trovati
 
 
+def _sedi_aree_isolate(terr: pd.DataFrame, rif: pd.DataFrame, scelte: list[str], dmax: float,
+                       fattore: float) -> list[str]:
+    """Candidati in più per i comuni che non hanno nessun candidato entro `dmax` km stimati.
+
+    Per ogni comune isolato (dal più popoloso) si aggiunge, tra i comuni del territorio entro `dmax`,
+    quello che raggiunge più comuni isolati; a parità, il più popoloso. Così la rete resta possibile
+    anche nelle aree montane o poco abitate, con il minimo di candidati in più.
+    """
+    cod = _codice_istat(terr["cod_istat"]).reset_index(drop=True)
+    coord = rif.drop_duplicates("cod_istat").set_index("cod_istat")[["lat", "lon"]]
+    coord = coord.reindex(pd.Index(cod.astype("string"), dtype="string"))
+    lat, lon = _num(coord["lat"].to_numpy()), _num(coord["lon"].to_numpy())
+    pop = _num(terr["popolazione"].to_numpy()) if "popolazione" in terr.columns else np.zeros(len(terr))
+    pop = np.nan_to_num(pop, nan=0.0)
+    ok = np.isfinite(lat) & np.isfinite(lon) & cod.notna().to_numpy()
+    if not ok.any():
+        return []
+    idx = np.flatnonzero(ok)
+    codici = cod.to_numpy()[idx]
+    la, lo, po = lat[idx], lon[idx], pop[idx]
+    sel = np.isin(codici, scelte)
+    if sel.any():
+        isolati = (_haversine(la, lo, la[sel], lo[sel]) * fattore).min(axis=1) > dmax + 1e-9
+    else:
+        isolati = np.ones(len(idx), dtype=bool)
+    if not isolati.any():
+        return []
+    iso = np.flatnonzero(isolati)
+    vicini = _haversine(la[iso], lo[iso], la, lo) * fattore <= dmax + 1e-9     # isolati x territorio
+    aperti = np.ones(len(iso), dtype=bool)
+    aggiunte: list[str] = []
+    for r in np.argsort(-po[iso], kind="stable"):
+        if not aperti[r]:
+            continue
+        possibili = np.flatnonzero(vicini[r])
+        if not len(possibili):
+            continue
+        copre = vicini[aperti][:, possibili].sum(axis=0)
+        j = possibili[np.lexsort((-po[possibili], -copre))[0]]
+        aggiunte.append(str(codici[j]))
+        aperti &= ~vicini[:, j]
+    return aggiunte
+
+
 def candidati(domanda: pd.DataFrame, comuni: pd.DataFrame | None = None, parametri: Mapping | None = None, *,
               elenco: Iterable | None = None, obbligate: Iterable | None = None) -> pd.DataFrame:
     """Comuni candidati a sede: nel territorio con popolazione >= rete.popolazione_minima_sede,
     più rete.sedi_obbligate (codici o nomi). `elenco` sostituisce la regola della popolazione.
+
+    Se rete.copri_aree_isolate è vero (predefinito), i comuni senza candidati entro rete.distanza_massima_km
+    ricevono un candidato in più (motivo "area isolata"): vedi `_sedi_aree_isolate`.
     """
     p = _parametri_completi(parametri)
     pop_min = float(_val(p, "rete", "popolazione_minima_sede", predefinito=5000))
@@ -465,7 +518,12 @@ def candidati(domanda: pd.DataFrame, comuni: pd.DataFrame | None = None, paramet
     obb_in = _val(p, "rete", "sedi_obbligate", predefinito=[]) if obbligate is None else obbligate
     obb, nt = risolvi_comuni(obb_in or [], comuni)
     non_trovati += nt
-    codici = list(dict.fromkeys(base + obb))
+    isolate: list[str] = []
+    dmax = _val(p, "rete", "distanza_massima_km", predefinito=None)
+    if elenco is None and dmax is not None and bool(_val(p, "rete", "copri_aree_isolate", predefinito=True)):
+        isolate = _sedi_aree_isolate(terr, rif, list(dict.fromkeys(base + obb)), float(dmax),
+                                     float(_val(p, "rete", "fattore_strada", predefinito=1.3)))
+    codici = list(dict.fromkeys(base + obb + isolate))
     info = rif.set_index("cod_istat")
     info = info.reindex(pd.Index(codici, dtype="string"))
     out = pd.DataFrame({
@@ -476,7 +534,8 @@ def candidati(domanda: pd.DataFrame, comuni: pd.DataFrame | None = None, paramet
         "lon": _num(info["lon"].to_numpy()),
         "popolazione": pd.array(_num(info["pop_tot"].to_numpy()), dtype="Float64").round().astype("Int64"),
         "obbligata": [c in obb for c in codici],
-        "motivo": pd.array([("obbligata" if c in obb else motivo_base) for c in codici], dtype="string"),
+        "motivo": pd.array([("obbligata" if c in obb else "area isolata" if c in isolate and c not in base
+                             else motivo_base) for c in codici], dtype="string"),
     })
     out["comune"] = out["comune"].astype("string")
     out["sigla_prov"] = out["sigla_prov"].astype("string")
@@ -634,7 +693,7 @@ def _controlli(pb: _Problema, k: int, forzate: list[str], t0: float) -> tuple[di
                                 k, t0), fi
     senza = pb.senza_candidati()
     if senza:
-        lim = f" entro {pb.distanza_max:g}" if pb.distanza_max is not None else ""
+        lim = f" entro {_it(pb.distanza_max)} km" if pb.distanza_max is not None else ""
         esempi = ", ".join(senza[:10]) + (" ..." if len(senza) > 10 else "")
         return _risultato_vuoto(STATO_NON_RISOLVIBILE, f"{len(senza)} comuni senza candidati{lim} ({esempi}).",
                                 k, t0), fi
@@ -662,6 +721,37 @@ def _milp_pmedian(pb: _Problema, k: int, fi: np.ndarray, tempo_max_s: float):
                options={"time_limit": float(tempo_max_s), "mip_rel_gap": 1e-6, "disp": False})
     sedi = None if res.x is None else np.flatnonzero(res.x[nx:] > 0.5)
     return res.status, sedi, nx + m
+
+
+def _milp_copertura_minima(pb: _Problema, fi: np.ndarray, tempo_max_s: float) -> int | None:
+    """Numero minimo di sedi perché ogni comune abbia una sede entro la distanza massima (set covering)."""
+    from scipy import sparse
+    from scipy.optimize import Bounds, LinearConstraint, milp
+
+    if pb.n == 0 or pb.m == 0 or pb.senza_candidati():
+        return None
+    a = sparse.csr_array((np.ones(len(pb.ii)), (pb.ii, pb.jj)), shape=(pb.n, pb.m))
+    lo = np.zeros(pb.m)
+    lo[fi] = 1.0
+    res = milp(np.ones(pb.m), constraints=LinearConstraint(a, np.ones(pb.n), np.full(pb.n, np.inf)),
+               integrality=np.ones(pb.m), bounds=Bounds(lo, np.ones(pb.m)),
+               options={"time_limit": float(tempo_max_s), "disp": False})
+    if res.x is None or res.status not in (0, 1):
+        return None
+    return int(round(float(np.sum(res.x > 0.5))))
+
+
+def k_minimo(domanda, distanze: pd.DataFrame, distanza_max: float | None = None, obbligate: Sequence[str] = (), *,
+             colonna: str = "km", tempo_max_s: float = 60.0) -> int | None:
+    """Il numero più piccolo di sedi con cui ogni comune del territorio ha una sede entro `distanza_max`.
+
+    Problema di copertura di insiemi (MILP). None se qualche comune non ha candidati entro la distanza.
+    Senza `distanza_max` vale 1 (una sola sede raggiunge tutti), più le sedi obbligate.
+    """
+    pb = _Problema(domanda, distanze, colonna, distanza_max)
+    fi = pb.cand.get_indexer(pd.Index(_forzate(obbligate, pb.cand), dtype="string"))
+    fi = np.unique(fi[fi >= 0])
+    return _milp_copertura_minima(pb, fi, tempo_max_s)
 
 
 BUDGET_EURISTICA = 5e7   # n x m x k x ripartenze: limita le ripartenze casuali sui modelli grandi
@@ -749,10 +839,10 @@ def _risolvi_pmedian(pb: _Problema, k: int, obbligate, metodo: str, tempo_max_s:
             return _chiudi(pb, pb.cand[sedi].tolist(), STATO_OTTIMO, "milp", "Soluzione ottima (MILP).", k, t0, n_var)
         if stato == 1 and sedi is not None and len(sedi) == k:
             return _chiudi(pb, pb.cand[sedi].tolist(), STATO_AMMISSIBILE, "milp",
-                           f"Limite di tempo ({tempo_max_s:g} s): soluzione valida ma non provata ottima.",
+                           f"Limite di tempo ({_it(tempo_max_s)} s): soluzione valida ma non provata ottima.",
                            k, t0, n_var)
         if stato == 2:
-            lim = f" entro {pb.distanza_max:g}" if pb.distanza_max is not None else ""
+            lim = f" entro {_it(pb.distanza_max)} km" if pb.distanza_max is not None else ""
             return _risultato_vuoto(STATO_NON_RISOLVIBILE, f"Nessuna rete con {k} sedi serve tutti i comuni{lim}.",
                                     k, t0, "milp")
         nota = "Il MILP non ha trovato una soluzione nel tempo massimo: si usa l'euristica. "
@@ -873,8 +963,12 @@ def frontiera(domanda, distanze: pd.DataFrame, k_max: int | None = None, paramet
               max_variabili: int = MAX_VARIABILI_MILP) -> pd.DataFrame:
     """p-median per k = 1..k_max (rete.numero_massimo_sedi) con distanza massima rete.distanza_massima_km.
 
-    Colonne: k, stato, sedi, km_medio, minuti_medio, p90_km, quota_entro_copertura (entro rete.copertura_km),
-    km_max, obiettivo, secondi e, se `valuta`, n_hub, gestite, costo_annuo, costo_per_visita.
+    Se servono più sedi di k_max per stare entro la distanza massima (vedi `k_minimo`), la frontiera va da
+    k_minimo a k_minimo + 5 e attrs["k_esteso"] è vero: così mostra sempre reti possibili.
+
+    Colonne: k, stato, messaggio (perché un k non è risolvibile), sedi, km_medio, minuti_medio, p90_km,
+    quota_entro_copertura (entro rete.copertura_km), km_max, obiettivo, secondi e, se `valuta`, n_hub, gestite,
+    costo_annuo, costo_per_visita (vuote quando il k non è risolvibile).
     `consigliato` (e attrs["k_consigliato"]) = il k più piccolo con quota_entro_copertura >=
     rete.copertura_quota_obiettivo.
     """
@@ -885,9 +979,14 @@ def frontiera(domanda, distanze: pd.DataFrame, k_max: int | None = None, paramet
     obiettivo = float(_val(p, "rete", "copertura_quota_obiettivo", predefinito=0.9))
     obb = _obbligate_da_parametri(p, comuni) if obbligate is None else list(obbligate)
     pb = _Problema(domanda, distanze, colonna, None if dmax is None else float(dmax))
-    righe = []
-    for k in range(1, k_max + 1):
+    fi = pb.cand.get_indexer(pd.Index(_forzate(obb, pb.cand), dtype="string"))
+    k_min = _milp_copertura_minima(pb, np.unique(fi[fi >= 0]), min(tempo_max_s, 60.0)) if dmax is not None else 1
+    esteso = k_min is not None and k_min > k_max
+    valori_k = range(k_min, k_min + 6) if esteso else range(1, k_max + 1)
+    righe, messaggi = [], []
+    for k in valori_k:
         sol = _risolvi_pmedian(pb, k, obb, metodo, tempo_max_s, max_variabili)
+        messaggi.append(sol["messaggio"])
         r = {"k": k, "stato": sol["stato"], "metodo": sol["metodo"], "sedi": ", ".join(sol["sedi"]),
              "km_medio": math.nan, "minuti_medio": math.nan, "p90_km": math.nan, "quota_entro_copertura": math.nan,
              "km_max": math.nan, "obiettivo": sol["obiettivo"], "secondi": sol["secondi"]}
@@ -898,6 +997,11 @@ def frontiera(domanda, distanze: pd.DataFrame, k_max: int | None = None, paramet
                 r.update({c: kv[c] for c in ("n_hub", "gestite", "costo_annuo", "costo_per_visita")})
         righe.append(r)
     fr = pd.DataFrame(righe)
+    if valuta:
+        for c in ("n_hub", "gestite", "costo_annuo", "costo_per_visita"):
+            if c not in fr.columns:
+                fr[c] = math.nan
+    fr["messaggio"] = pd.array(messaggi, dtype="string")
     fr["stato"] = fr["stato"].astype("string")
     fr["sedi"] = fr["sedi"].astype("string")
     ok = fr["stato"].isin([STATO_OTTIMO, STATO_AMMISSIBILE, STATO_EURISTICA]).to_numpy() & \
@@ -905,7 +1009,7 @@ def frontiera(domanda, distanze: pd.DataFrame, k_max: int | None = None, paramet
     k_cons = int(fr.loc[ok, "k"].min()) if ok.any() else None
     fr["consigliato"] = fr["k"] == k_cons if k_cons is not None else False
     fr.attrs.update({"k_consigliato": k_cons, "copertura_km": soglia, "quota_obiettivo": obiettivo,
-                     "distanza_max": dmax})
+                     "distanza_max": dmax, "k_minimo": k_min, "k_esteso": esteso, "k_max": k_max})
     return fr
 
 
@@ -1092,7 +1196,9 @@ def valuta_rete(sedi, domanda, distanze: pd.DataFrame | None = None, parametri: 
         codici_sedi += nuove
     else:
         ass = _assegna_vicina(coppie, codici, codici_sedi, colonna)
-    if distanze is not None and "stimata" in ass.columns:
+    da_utente = distanze is not None and ("fonte" not in distanze.columns
+                                          or distanze["fonte"].astype("string").eq("utente").any())
+    if da_utente and "stimata" in ass.columns:
         n_stime = int(ass["stimata"].astype("boolean").fillna(False).sum())
         if n_stime:
             note.append(f"{n_stime} comuni hanno la distanza dalla sede stimata dalle coordinate "
@@ -1188,8 +1294,8 @@ def valuta_rete(sedi, domanda, distanze: pd.DataFrame | None = None, parametri: 
     nomi_sedi = dict(zip(tab_sedi["cod_istat"], tab_sedi["comune"], strict=False))
     tipi_sedi = dict(zip(tab_sedi["cod_istat"], tab_sedi["tipo"], strict=False))
     lim = sorted({soglia_km / 2, soglia_km} | ({float(dmax)} if dmax is not None and float(dmax) > soglia_km else set()))
-    etich = [f"0-{lim[0]:g} km"] + [f"{a:g}-{b:g} km" for a, b in zip(lim[:-1], lim[1:], strict=False)] + \
-        [f"oltre {lim[-1]:g} km"]
+    etich = [f"0-{_it(lim[0])} km"] + [f"{_it(a)}-{_it(b)} km" for a, b in zip(lim[:-1], lim[1:], strict=False)] + \
+        [f"oltre {_it(lim[-1])} km"]
     fascia = pd.cut(pd.Series(km_arr), bins=[-np.inf, *lim, np.inf], labels=etich, right=True)
     tab_ass = pd.DataFrame({
         "comune": pd.array(codici, dtype="string"),
@@ -1246,9 +1352,9 @@ def valuta_rete(sedi, domanda, distanze: pd.DataFrame | None = None, parametri: 
     if kpi["comuni_non_assegnati"]:
         motivi.append(f"{kpi['comuni_non_assegnati']} comuni senza sede raggiungibile")
     if dmax is not None and np.isfinite(kpi["km_max"]) and kpi["km_max"] > float(dmax) + 1e-9:
-        motivi.append(f"distanza massima {kpi['km_max']:.1f} km oltre {float(dmax):g} km")
+        motivi.append(f"distanza massima {_it(kpi['km_max'], 1)} km oltre {_it(dmax)} km")
     if not (kpi["quota_entro_copertura"] >= quota_obj - 1e-12):
-        motivi.append(f"quota entro {soglia_km:g} km sotto {quota_obj:.0%}")
+        motivi.append(f"quota entro {_it(soglia_km)} km sotto {_it(round(quota_obj * 100, 1))}%")
     kpi["ammissibile"] = not motivi
     kpi["motivi_non_ammissibile"] = motivi
     peggiori = tab_ass.sort_values(["km", "domanda"], ascending=[False, False], na_position="first",

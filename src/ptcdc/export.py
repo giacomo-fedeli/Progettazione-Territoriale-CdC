@@ -643,6 +643,12 @@ def _manifest(risultato: Any, raccolta: _Raccolta, file_info: dict[str, dict], f
     if raccolta.saltate:
         manifest["tabelle_extra_saltate"] = raccolta.saltate
     if pubblicabile:
+        gen = manifest["parametri"].get("generale") if isinstance(manifest["parametri"], dict) else None
+        if isinstance(gen, dict):                      # il k usato davvero, anche se cambiato dopo l'elaborazione
+            if isinstance(gen.get("k_min_celle"), dict):
+                gen["k_min_celle"]["valore"] = raccolta.k
+            else:
+                gen["k_min_celle"] = raccolta.k
         manifest["meta_omesse"] = omesse
         manifest["protezione"] = {
             "k_min_celle": raccolta.k,

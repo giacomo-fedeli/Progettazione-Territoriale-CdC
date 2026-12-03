@@ -31,7 +31,7 @@ NESSUN_PRESET = ("nessuno", "no", "none", "")
 # --------------------------------------------------------------------------------------------
 
 def _numero(n: Any) -> str:
-    """Intero con il punto delle migliaia (75.664)."""
+    """Intero con il punto delle migliaia (12.345)."""
     try:
         return f"{int(n):,}".replace(",", ".")
     except (TypeError, ValueError):

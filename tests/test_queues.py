@@ -163,6 +163,9 @@ def test_tabella_turni_scenario_cdc():
     assert r.loc[("012345", "N"), "accessi_deviati"] == 0                  # alle 3 la CdC spoke è chiusa
     assert r.loc[("PS2", "M"), "lambda_cdc"] == pytest.approx(4.0)
     assert set(t["stato"]) == {queues.STATO_SENZA_PERSONALE}
+    senza = queues.riepilogo_turni(t)
+    assert senza["medici_in_organico"] is None and senza["medici_mancanti"] is None   # non 0: organico non indicato
+    assert senza["medici_minimi"] > 0
     riep = queues.riepilogo_turni(queues.tabella_turni(_fact_turni(), pd.DataFrame(
         {"codice_struttura": ["PS2"], "medici": [1]}), PAR))
     assert riep["celle"] == 6 and riep["instabili"] == 1

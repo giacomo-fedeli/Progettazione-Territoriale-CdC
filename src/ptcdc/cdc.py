@@ -282,9 +282,9 @@ def tabella_criteri(preset: str | Path | dict = "originale") -> pd.DataFrame:
         elif tipo == "non_in_insieme":
             regola = f"valore diverso da: {_testo_valori(c['valori'])}"
         elif tipo == "massimo":
-            regola = f"al massimo {c['soglia']:g}"
+            regola = f"al massimo {c['soglia']:g}".replace(".", ",")
         elif tipo == "minimo":
-            regola = f"almeno {c['soglia']:g}"
+            regola = f"almeno {c['soglia']:g}".replace(".", ",")
         elif tipo == "regole_icd9":
             pred = {True: "vero", False: "falso", None: "non valutabile"}[c["predefinito"]]
             regola = f"regole ICD-9-CM per prefisso più lungo (senza regola: {pred})"
